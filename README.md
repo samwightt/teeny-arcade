@@ -99,3 +99,41 @@ Players with the same highest total share the win.
   scored 50 there, any later turn scored with five matching dice adds 100
   bonus points. The chosen category still uses its usual scoring rule.
 - Open total adds all five dice.
+
+### Hong Kong Mahjong
+
+This four-seat table uses Hong Kong Old Style Mahjong with a **zero-fan
+minimum**. Four sets and a pair, or Thirteen Orphans, can win even if no
+fan pattern applies. The 136-tile set uses three numbered suits, winds,
+and dragons. This table plays without the optional flowers and seasons.
+
+East opens with 14 tiles. Other seats start with 13. Draws come from
+the head of the wall, and kong replacements come from the tail. After
+a discard, the next seat can claim a chow. Any other seat can claim an
+eligible pung, kong, or win. A win takes priority over a pung or kong,
+which takes priority over a chow. For equally ranked claims, the closest
+seat after the discarder wins the claim. The table waits for eligible
+seats to respond. The next discard cannot swap the tile just used for
+a chow or pung. An added kong can be robbed for a win, and Thirteen
+Orphans can also rob a concealed kong. The hand ends in a draw when
+the next draw would require a tile from an empty wall.
+
+Fan follow the Hong Kong Mahjong Association's patterns and 10-fan cap,
+including matching winds and dragons, flushes, all chows or pungs,
+self-draw, kong-related wins, and limit hands. A discard win is paid by
+the discarder. For a self-draw, all three opponents pay unless one seat
+has liability from supplying the fourth meld or third dragon set.
+The base-point scale at 0–10 fan is 1, 2, 4, 8, 16, 24, 32, 48, 64, 96,
+and 128. A discard win earns four times the base value. A self-draw
+earns twice the base from each opponent. The 0–2 entries extend the
+association's table for this room's zero-fan minimum.
+
+The host starts as East. A dealer win or wall draw retains the dealer.
+After another seat wins, East moves one place. The prevailing wind
+advances after four dealer changes. The next hand in the same room
+carries table points forward. The digital table handles the shuffle,
+dealing, and legal actions, so it uses neither physical wall-cutting
+procedures nor tournament penalties. Claim response order uses seats
+instead of adjudicating near-simultaneous spoken calls.
+
+[Hong Kong Mahjong Association rules](https://www.hkmahjong.org/rules?lang=en)

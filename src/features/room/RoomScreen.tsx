@@ -3,6 +3,7 @@ import { FourRound } from '../../games/four/FourRound'
 import { HeartsRound } from '../../games/hearts/HeartsRound'
 import { SpadesRound } from '../../games/spades/SpadesRound'
 import { PipRound } from '../../games/pip-rally/PipRound'
+import { MahjongRound } from '../../games/mahjong/MahjongRound'
 import { GoFishRound } from '../../games/go-fish/GoFishRound'
 import { Lobby } from './Lobby'
 import { RoomEntry } from './RoomEntry'
@@ -41,6 +42,14 @@ export function RoomScreen({ id }: { id: string }) {
           {i === 0 ? ' · Host' : ''}
         </p>
       ))}
+      {view?.mahjong && (
+        <MahjongRound
+          view={view.mahjong}
+          names={view.names}
+          seat={view.seat}
+          send={send}
+        />
+      )}
       {view?.pip && (
         <PipRound
           key={view.phase + view.turn}

@@ -223,3 +223,61 @@ p[role='alert'] {
   white-space: nowrap;
   padding-inline: 8px;
 }
+
+.mahjong-rack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.mahjong-tile,
+.mahjong-tile-button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 44px;
+  border-radius: 5px;
+}
+
+.mahjong-tile {
+  padding: 2px 4px;
+  border: 1px solid #9ca99c;
+  background: #fffdf4;
+  color: #1c514e;
+  font: bold 1rem / 1 Georgia, serif;
+}
+
+.mahjong-tile[data-family='0'] { color: #225487; }
+.mahjong-tile[data-family='1'] { color: #246139; }
+.mahjong-tile[data-family='2'] { color: #842e32; }
+
+.mahjong-tile-button {
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.mahjong-table {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.mahjong-table > div {
+  padding: 8px;
+  border: 1px solid #bac9ac;
+  border-radius: 8px;
+}
+
+.mahjong-table h3,
+.mahjong-table p {
+  margin-block: 4px 6px;
+}
+
+.mahjong-melds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}

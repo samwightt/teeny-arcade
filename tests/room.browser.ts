@@ -499,3 +499,97 @@ test('Pip Rally plays a complete two-browser game, restores a roll, and replays'
     await Promise.all(pages.map((page) => page.close()))
   }
 })
+
+test('four Mahjong seats play a full hand with private racks, reconnect, and replay', async () => {
+  const { pages, states, synced } = await monitoredTable()
+  const host = pages[0]
+  let revision = 2
+  try {
+    await create(host)
+    const url = host.url()
+    await host.getByLabel('Game', { exact: true }).selectOption('mahjong')
+    for (let i = 1; i < 4; i++) await join(pages[i], url, 'Player ' + i)
+    await host.getByRole('button', { name: 'Start round' }).click()
+    await synced(revision)
+    for (const [seat, state] of states.entries()) {
+      const view = state.mahjong!
+      expect(view.hand).toHaveLength(seat === 0 ? 14 : 13)
+      expect(view.counts).toEqual([14, 13, 13, 13])
+      expect(view).not.toHaveProperty('hands')
+      expect(view).not.toHaveProperty('wall')
+      expect(
+        await pages[seat].getByRole('button', { name: /^Discard / }).count(),
+      ).toBe(view.counts[seat])
+    }
+    const before = states[2]
+    await pages[2].reload()
+    await pages[2].getByRole('heading', { name: 'Hong Kong Mahjong' }).waitFor()
+    expect(states[2]).toEqual(before)
+
+    for (let step = 0; states[0].phase === 'playing'; step++) {
+      expect(step).toBeLessThan(280)
+      const table = states[0].mahjong!
+      if (table.offer) {
+        const actions = states.flatMap((state, seat) => {
+          const options = state.mahjong!.claims
+          if (!options.length) return []
+          const choice =
+            ['win', 'kong', 'pung'].find((id) =>
+              options.some((option) => option.id === id),
+            ) ?? options[0].id
+          return [pages[seat].locator(`button[data-claim="${choice}"]`).click()]
+        })
+        expect(actions.length).toBeGreaterThan(0)
+        await Promise.all(actions)
+        revision += actions.length
+      } else {
+        const page = pages[table.turn]
+        const own = states[table.turn].mahjong!
+        if (own.canWin)
+          await page.getByRole('button', { name: 'Declare win' }).click()
+        else if (own.kongs.length)
+          await page
+            .getByRole('button', { name: /^Declare kong/ })
+            .first()
+            .click()
+        else {
+          const value = (tile: number) =>
+            own.hand.reduce((sum, other) => {
+              if (tile === other) return sum + 5
+              if (
+                tile < 27 &&
+                Math.floor(tile / 9) === Math.floor(other / 9) &&
+                Math.abs(tile - other) <= 2
+              )
+                return sum + 3 - Math.abs(tile - other)
+              return sum
+            }, 0)
+          const tile = [...own.discardable].sort(
+            (a, b) => value(a) - value(b),
+          )[0]
+          await page.locator(`button[data-tile="${tile}"]`).first().click()
+        }
+        revision++
+      }
+      await synced(revision)
+    }
+    const { result, totals } = states[0].mahjong!
+    expect(states.every((state) => state.phase === 'finished')).toBe(true)
+    expect(totals.reduce((sum, points) => sum + points, 0)).toBe(0)
+    if (result?.kind === 'win') {
+      expect(result.payments[result.winner]).toBeGreaterThan(0)
+      await pages[3].getByRole('heading', { name: 'Winning tiles' }).waitFor()
+    } else {
+      expect(result?.kind).toBe('draw')
+      await pages[3].getByText('Wall exhausted. Draw.').waitFor()
+    }
+    console.info('Mahjong browser result:', result?.kind)
+    await host.getByRole('button', { name: 'Start round' }).click()
+    await synced(++revision)
+    expect(states[0].mahjong!.remaining).toBe(83)
+    expect(states[0].mahjong!.totals).toEqual(totals)
+    expect(host.url()).toBe(url)
+  } finally {
+    await Promise.all(pages.map((page) => page.close()))
+  }
+})

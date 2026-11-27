@@ -1,3 +1,4 @@
+import type { MahjongAction, MahjongView } from './games/mahjong'
 import type { Category, PipView } from './games/pip-rally'
 
 export const gameOptions = {
@@ -6,6 +7,7 @@ export const gameOptions = {
   hearts: { label: 'Hearts', min: 4, max: 4 },
   'pip-rally': { label: 'Pip Rally', min: 2, max: 4 },
   spades: { label: 'Spades', min: 4, max: 4 },
+  mahjong: { label: 'Hong Kong Mahjong', min: 4, max: 4 },
 } as const
 
 export type GameId = keyof typeof gameOptions
@@ -20,6 +22,7 @@ export function canStart(gameId: GameId, seats: number) {
 }
 
 export type RoomAction =
+  | MahjongAction
   | { type: 'select'; gameId: GameId }
   | { type: 'start' }
   | { type: 'roll'; hold: number[] }
@@ -46,6 +49,7 @@ export type Snapshot = {
   hearts?: HeartsView
   spades?: SpadesView
   pip?: PipView
+  mahjong?: MahjongView
   stock: number
   hand: number[]
   counts: number[]

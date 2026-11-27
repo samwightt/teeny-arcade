@@ -89,3 +89,28 @@ One new Vitest test ran at a time. The first rendered two independent React subs
 | React roll controls | No round component | Only the active seat can select and reroll |
 | React scorecard | No score button | Open category shows its preview, occupied category stays locked, winner shows |
 | Worker and browser play | Lobby had no Pip Rally option | Two browsers score all 13 categories, recover dice after reload, and replay |
+
+## Hong Kong Mahjong
+
+| Behavior | Observed red | Observed green |
+|---|---|---|
+| Tile deal and private projection | No hand module | 136 tiles, dealer opens with 14, only one concealed rack projected |
+| Discard and wall draw | No discard function | Next seat draws; a depleted wall ends the hand |
+| Shape recognition | No shape module | Standard, open, and Thirteen Orphans structures |
+| Zero-fan eligibility and ordinary scoring | No scoring module | A valid zero-fan hand can win and honors compound |
+| Limit scoring | Thirteen Orphans returned no score | Limit patterns reach 10 fan |
+| Hand payments | No settlement function | Discard, self-draw, and liability payments balance |
+| Chow and pung priority | No offer created | A later pung beats chow with concealed racks private |
+| Competing wins | Winning offer rejected | Closest win takes priority over melds and settles zero fan |
+| Self-drawn win | No self-draw control in view | Correct seat wins and all opponents pay |
+| Called and concealed kongs | No kong projection | Both take replacement tiles from the tail |
+| Promoted kong robbery | Added kong unavailable | Winning claim interrupts promotion before the replacement |
+| Fourth meld liability | Three seats were charged | The liable seat pays the whole self-draw |
+| Third dragon liability | Liability remained empty | The third dragon supplier becomes liable |
+| Dealer and score continuity | No table totals in view | Replay retains points and rotates dealer and prevailing wind |
+| React rack | No Mahjong component | Current seat can discard its tile |
+| React claims | No chow control | Eligible seat can claim or pass during the offer |
+| React win and kong | No self-draw control | Available wins and kongs dispatch the correct action |
+| React settlement | Continued showing the turn | Winner, public tiles, fan, and points shown |
+| Worker and browser play | Lobby lacked Mahjong | Four independent browsers complete a hand, recover a rack after reload, and replay |
+| Immediate post-claim discard | Claimed sequence could be shifted | Only tiles outside the just-claimed set and its swap are playable |

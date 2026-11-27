@@ -18,6 +18,14 @@ import {
   spadesScore,
 } from './games/spades/rules'
 import { deal as dealPip, roll, score, pipView } from './games/pip-rally/rules'
+import {
+  claim,
+  dealMahjong,
+  discard,
+  kong,
+  mahjongView,
+  win,
+} from './games/mahjong/hand'
 import { json } from './json'
 import { readRoomState, roomPhase, type RoomState } from './room-state'
 
@@ -86,7 +94,7 @@ export class Room extends Server<Env> {
   sendView(conn: Connection<number>, state: RoomState) {
     const g = state.game,
       seat = conn.state!
-    const { hearts, spades, pip } = state
+    const { hearts, spades, pip, mahjong } = state
     conn.send(
       JSON.stringify({
         seat,
@@ -96,6 +104,7 @@ export class Room extends Server<Env> {
         phase: roomPhase(state),
         revision: state.revision ?? 0,
         turn:
+          mahjong?.turn ??
           pip?.turn ??
           spades?.turn ??
           hearts?.turn ??
@@ -125,6 +134,7 @@ export class Room extends Server<Env> {
           scores: spadesFinished(spades) ? spadesScore(spades) : undefined,
         },
         pip: pip && pipView(pip),
+        mahjong: mahjong && mahjongView(mahjong, seat),
         stock: g?.pond.length ?? 0,
         hand: g?.seats[seat].hand ?? [],
         counts: g?.seats.map((s) => s.hand.length) ?? [],
@@ -139,7 +149,13 @@ export class Room extends Server<Env> {
       const m = JSON.parse(raw) as RoomCommand,
         s = this.read()
       if (typeof conn.state !== 'number') throw Error('Join the room first.')
-      if (!s || m.revision !== (s.revision ?? 0))
+      if (!s) throw Error('Action unavailable.')
+      // Multiple seats can answer the same offer before seeing each other's updates.
+      const sameOffer =
+        m.type === 'mahjong-claim' &&
+        typeof m.offer === 'string' &&
+        s.mahjong?.offer?.id === m.offer
+      if (m.revision !== (s.revision ?? 0) && !sameOffer)
         throw Error('Action unavailable.')
       if (m.type === 'ask' && s.game && !finished(s.game)) {
         const count = ask(s.game, conn.state, m.target, m.rank)
@@ -169,6 +185,14 @@ export class Room extends Server<Env> {
         roll(s.pip, conn.state, m.hold)
       } else if (m.type === 'score' && s.pip) {
         score(s.pip, conn.state, m.category)
+      } else if (m.type === 'mahjong-discard' && s.mahjong) {
+        discard(s.mahjong, conn.state, m.tile)
+      } else if (m.type === 'mahjong-claim' && s.mahjong) {
+        claim(s.mahjong, conn.state, m.offer, m.choice)
+      } else if (m.type === 'mahjong-kong' && s.mahjong) {
+        kong(s.mahjong, conn.state, m.tile)
+      } else if (m.type === 'mahjong-win' && s.mahjong) {
+        win(s.mahjong, conn.state)
       } else if (conn.state !== 0 || roomPhase(s) === 'playing') {
         throw Error('Action unavailable.')
       } else if (m.type === 'select' && isGameId(m.gameId)) {
@@ -178,6 +202,7 @@ export class Room extends Server<Env> {
           s.hearts = undefined
           s.spades = undefined
           s.pip = undefined
+          s.mahjong = undefined
           s.note = undefined
         }
         s.gameId = m.gameId
@@ -198,6 +223,9 @@ export class Room extends Server<Env> {
             break
           case 'pip-rally':
             s.pip = dealPip(s.members.length)
+            break
+          case 'mahjong':
+            s.mahjong = dealMahjong(s.mahjong)
             break
           case 'fish':
             s.game = deal(s.members.length)
