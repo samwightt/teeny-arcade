@@ -1,0 +1,25 @@
+Teeny Arcade game queue
+
+Shipped on main
+- Go Fish
+- Four in a Row
+- Hearts
+- Partnership Spades
+- Pip Rally (five-dice roll and score)
+- Hong Kong Old Style Mahjong (fixed zero-fan minimum)
+
+Remaining, in order
+1. No-limit Texas Hold’em with free play chips (in progress)
+2. Traditional multiplayer Nerts
+3. BS (Bullshit / Cheat)
+4. Spymaster
+5. Four-player partnership Euchre
+6. Contract Bridge
+
+Spymaster rules, in Sam’s words
+
+"the spymasters or whatever, the team leads, see the cards and they see the color on the cards. Uh, there are neutral cards, one kill card, and uh, we'll make them, uh, I guess I'm trying to think. Uh, we'll make them yellow and uh, green cards, right? One color for each team. Uh, make the color customizable, I guess. Um, anyway, their goal is to get their team to guess all of that color's cards. There's no point system in uh, in Codenames. Uh, and so they get them to guess all those cards. First team to have all theirs, their cards guessed wins"
+
+One word and a number per clue. Only the team leads see the full key.
+Guessers start with the words alone. The team that hits the kill card
+loses immediately. Team labels remain readable without relying on color.
