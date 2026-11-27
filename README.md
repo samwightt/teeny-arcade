@@ -1,6 +1,6 @@
 # Teeny Arcade
 
-A small, account-free Go Fish table for two to four friends. Create a room, copy its invite, and open it in another browser profile. The host chooses Go Fish and deals. Keep the same room for the next round.
+An account-free multiplayer arcade. Create a room, copy the invite, and share it with friends. The host chooses a game and starts the round when enough seats are filled. Play again in the same room.
 
 ## Run locally
 
@@ -43,8 +43,41 @@ From the revision you intend to release, run `pnpm install --frozen-lockfile`, `
 
 ## Play
 
+### Go Fish
+
 Two players receive seven cards each. Three or four receive five. Ask one opponent for a rank you hold. Take every match and ask again, or fish one card from the pond. Drawing the requested rank gives you another turn. A set of four becomes a book immediately. On an empty-hand turn, draw one card if available. Skip empty seats when the pond runs out. If a player has nobody to ask, the next seat draws a card if available. The round ends with all 13 books collected. Highest book count wins, including shared wins.
 
 The invite identifies a room. A separate, room-specific HttpOnly cookie reclaims a browser’s seat for up to 30 days. Clearing cookies loses that seat. A disconnected player can return to take their turn. The Durable Object persists the table and validates the revision, sender, target, and rank before committing a move. Each connected seat receives its own hand, public counts and books. React holds the latest snapshot and the current form selections.
 
 To exercise the packaged build locally, run `pnpm build` followed by `pnpm exec wrangler dev --local --config dist/teeny_arcade/wrangler.json --port 8793`. Open http://localhost:8793. To repeat the four-seat completion test against that server, run `TEST_BASE_URL=http://127.0.0.1:8793 pnpm e2e -t "play a complete"` in another shell.
+
+### Four in a Row
+
+Two players alternate dropping a piece into one of seven columns on a six-row
+board. Four adjacent pieces horizontally, vertically, or diagonally win. A
+full board without a winner is a draw. The host opens each round.
+
+### Hearts
+
+Four players play one 13-trick deal per round. Everyone passes three cards
+left at the start. The two of clubs opens play. Follow the led suit when
+possible. On the first trick, discard a non-point card if you can. A heart
+can lead after hearts have been discarded or when the lead player's hand is
+all hearts. Hearts cost one point each and the queen of spades costs 13.
+Taking all 26 points gives each opponent 26 instead. The lowest score wins,
+with ties shared.
+
+### Spades
+
+Four players form two partnerships across the table and play one 13-trick
+deal per round. The host bids first and leads the opening trick. Bids are
+public, and partners add their bids to form their contract. Follow the led
+suit when possible. Spades trump other suits and can lead after a spade is
+played or when the lead player's hand contains only spades.
+
+A team making its contract earns ten points per bid trick and one per
+overtrick. A team falling short loses ten points per bid trick. A nil bid
+earns 100 points if the bidder takes zero tricks or loses 100 otherwise.
+Tricks taken by a nil bidder do not count toward the partnership contract.
+Bags do not carry between deals. The higher-scoring team wins, with ties
+shared.

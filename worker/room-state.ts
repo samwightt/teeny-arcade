@@ -1,5 +1,11 @@
-import type { GameId } from '../shared/room-protocol'
-import type { Game } from './games/go-fish/rules'
+import type { GameId, Snapshot } from '../shared/room-protocol'
+import { finished, type Game } from './games/go-fish/rules'
+
+import type { FourGame } from './games/four/rules'
+
+import type { HeartsGame } from './games/hearts/rules'
+
+import { spadesFinished, type SpadesGame } from './games/spades/rules'
 
 type Member = { name: string; key: string }
 
@@ -7,6 +13,9 @@ export type RoomState = {
   members: Member[]
   gameId?: GameId
   game?: Game
+  four?: FourGame
+  hearts?: HeartsGame
+  spades?: SpadesGame
   revision?: number
   note?: string
 }
@@ -17,4 +26,12 @@ export function readRoomState(data: string): RoomState {
   }
   if (selected === true) state.gameId ??= 'fish'
   return state
+}
+
+export function roomPhase(state: RoomState): Snapshot['phase'] {
+  if (state.game) return finished(state.game) ? 'finished' : 'playing'
+  if (state.four) return state.four.result ? 'finished' : 'playing'
+  if (state.hearts) return state.hearts.tricks === 13 ? 'finished' : 'playing'
+  if (state.spades) return spadesFinished(state.spades) ? 'finished' : 'playing'
+  return 'lobby'
 }

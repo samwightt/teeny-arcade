@@ -1,4 +1,7 @@
 import React, { useState } from 'react'
+import { FourRound } from '../../games/four/FourRound'
+import { HeartsRound } from '../../games/hearts/HeartsRound'
+import { SpadesRound } from '../../games/spades/SpadesRound'
 import { GoFishRound } from '../../games/go-fish/GoFishRound'
 import { Lobby } from './Lobby'
 import { RoomEntry } from './RoomEntry'
@@ -37,6 +40,38 @@ export function RoomScreen({ id }: { id: string }) {
           {i === 0 ? ' · Host' : ''}
         </p>
       ))}
+      {view?.spades && (
+        <SpadesRound
+          key={view.spades.bids.includes(null) ? 'bid' : 'play'}
+          view={view.spades}
+          names={view.names}
+          seat={view.seat}
+          turn={view.turn}
+          bid={(value) => send({ type: 'bid', value })}
+          play={(card) => send({ type: 'play', card })}
+        />
+      )}
+      {view?.hearts && (
+        <HeartsRound
+          key={view.hearts.passing ? 'pass' : 'play'}
+          view={view.hearts}
+          names={view.names}
+          seat={view.seat}
+          turn={view.turn}
+          finished={view.phase === 'finished'}
+          pass={(cards) => send({ type: 'pass', cards })}
+          play={(card) => send({ type: 'play', card })}
+        />
+      )}
+      {view?.four && (
+        <FourRound
+          {...view.four}
+          turn={view.turn}
+          seat={view.seat}
+          names={view.names}
+          drop={(column) => send({ type: 'drop', column })}
+        />
+      )}
       {view?.gameId === 'fish' && view.phase !== 'lobby' && (
         <GoFishRound
           view={view}

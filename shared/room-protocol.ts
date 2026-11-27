@@ -1,8 +1,28 @@
-export type GameId = 'fish'
+export const gameOptions = {
+  fish: { label: 'Go Fish', min: 2, max: 4 },
+  four: { label: 'Four in a Row', min: 2, max: 2 },
+  hearts: { label: 'Hearts', min: 4, max: 4 },
+  spades: { label: 'Spades', min: 4, max: 4 },
+} as const
+
+export type GameId = keyof typeof gameOptions
+
+export function isGameId(value: unknown): value is GameId {
+  return typeof value === 'string' && Object.hasOwn(gameOptions, value)
+}
+
+export function canStart(gameId: GameId, seats: number) {
+  const { min, max } = gameOptions[gameId]
+  return seats >= min && seats <= max
+}
 
 export type RoomAction =
   | { type: 'select'; gameId: GameId }
   | { type: 'start' }
+  | { type: 'drop'; column: number }
+  | { type: 'pass'; cards: number[] }
+  | { type: 'play'; card: number }
+  | { type: 'bid'; value: number }
   | { type: 'ask'; target: number; rank: number }
 
 export type RoomCommand = RoomAction & { revision: number }
@@ -17,8 +37,31 @@ export type Snapshot = {
   phase: 'lobby' | 'playing' | 'finished'
   revision: number
   turn: number
+  four?: { board: (number | null)[][]; result?: { winner: number | null } }
+  hearts?: HeartsView
+  spades?: SpadesView
   stock: number
   hand: number[]
   counts: number[]
   books: number[][]
+}
+
+export type HeartsView = {
+  passing: boolean
+  passed: boolean[]
+  hand: number[]
+  legal: number[]
+  trick: { seat: number; card: number }[]
+  lastTrick: { seat: number; card: number }[]
+  scores: number[]
+}
+
+export type SpadesView = {
+  bids: (number | null)[]
+  taken: number[]
+  hand: number[]
+  legal: number[]
+  trick: { seat: number; card: number }[]
+  lastTrick: { seat: number; card: number }[]
+  scores?: number[]
 }

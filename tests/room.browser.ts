@@ -267,3 +267,161 @@ test.skipIf(Boolean(process.env.TEST_BASE_URL))(
     }
   },
 )
+
+test('two independent seats finish Four in a Row, reconnect, and replay', async () => {
+  const host = await browser.newPage()
+  const guest = await browser.newPage()
+  try {
+    host.setDefaultTimeout(4000)
+    guest.setDefaultTimeout(4000)
+    await create(host)
+    const url = host.url()
+    await host.getByLabel('Game', { exact: true }).selectOption('four')
+    await join(guest, url, 'Jo')
+    await host.getByRole('button', { name: 'Start round' }).click()
+    await guest.getByText('Sam’s turn.').waitFor()
+    await host.getByRole('button', { name: 'Drop in column 1' }).click()
+    await guest.reload()
+    await guest.getByText('Your turn.').waitFor()
+    for (const column of [1, 2, 3]) {
+      await guest
+        .getByRole('button', { name: 'Drop in column ' + column })
+        .click()
+      await host
+        .getByRole('button', { name: 'Drop in column ' + (column + 1) })
+        .click()
+    }
+    await guest.getByText('Sam wins.').waitFor()
+    await host.getByText('Sam wins.').waitFor()
+    await host.getByRole('button', { name: 'Start round' }).click()
+    await guest.getByText('Sam’s turn.').waitFor()
+    expect(host.url()).toBe(url)
+  } finally {
+    await Promise.all([host.close(), guest.close()])
+  }
+})
+
+async function trickTable() {
+  const pages = await Promise.all(
+    Array.from({ length: 4 }, () => browser.newPage()),
+  )
+  const states: import('../shared/room-protocol').Snapshot[] = []
+  for (const [seat, page] of pages.entries()) {
+    page.setDefaultTimeout(4500)
+    page.on('websocket', (socket) => {
+      if (!new URL(socket.url()).pathname.startsWith('/parties/room/')) return
+      socket.on('framereceived', ({ payload }) => {
+        const message = JSON.parse(String(payload))
+        if (message.names) states[seat] = message
+      })
+    })
+  }
+  const synced = (revision: number) =>
+    expect
+      .poll(() => pages.every((_, i) => states[i]?.revision === revision), {
+        interval: 10,
+      })
+      .toBe(true)
+  return { pages, states, synced }
+}
+
+test('four private Hearts seats pass, finish, and replay after reload', async () => {
+  const { pages, states, synced } = await trickTable()
+  const host = pages[0]
+  try {
+    await create(host)
+    const url = host.url()
+    await host.getByLabel('Game', { exact: true }).selectOption('hearts')
+    for (let i = 1; i < 4; i++) await join(pages[i], url, 'Player ' + i)
+    await host.getByRole('button', { name: 'Start round' }).click()
+    await synced(2)
+    for (const state of states) {
+      expect(state.hearts?.hand).toHaveLength(13)
+      expect(Object.keys(state.hearts!).sort()).toEqual(
+        [
+          'passing',
+          'passed',
+          'hand',
+          'legal',
+          'trick',
+          'lastTrick',
+          'scores',
+        ].sort(),
+      )
+    }
+    expect(new Set(states.flatMap((state) => state.hearts!.hand)).size).toBe(52)
+    const restored = states[2]
+    await pages[2].reload()
+    await pages[2].getByRole('heading', { name: 'Hearts' }).waitFor()
+    expect(states[2]).toEqual(restored)
+    for (const [seat, page] of pages.entries()) {
+      const cards = states[seat].hearts!.hand.slice(0, 3)
+      for (const card of cards)
+        await page.locator(`button[data-card="${card}"]`).click()
+      await page.getByRole('button', { name: 'Pass cards left' }).click()
+      await synced(3 + seat)
+    }
+    for (let play = 0; play < 52; play++) {
+      const { turn, revision } = states[0]
+      const card = states[turn].hearts!.legal[0]
+      await pages[turn].locator(`button[data-card="${card}"]`).click()
+      await synced(revision + 1)
+    }
+    expect(states.every((state) => state.phase === 'finished')).toBe(true)
+    await host.getByText(/wins\.|tie for first\./).waitFor()
+    await host.getByRole('button', { name: 'Start round' }).click()
+    await synced(59)
+    expect(states.every((state) => state.hearts?.passing)).toBe(true)
+    expect(await host.locator('[aria-pressed="true"]').count()).toBe(0)
+    expect(host.url()).toBe(url)
+  } finally {
+    await Promise.all(pages.map((page) => page.close()))
+  }
+})
+
+test('four independent Spades seats bid, finish, reconnect, and replay', async () => {
+  const { pages, states, synced } = await trickTable()
+  const host = pages[0]
+  try {
+    await create(host)
+    const url = host.url()
+    await host.getByLabel('Game', { exact: true }).selectOption('spades')
+    for (let i = 1; i < 4; i++) await join(pages[i], url, 'Player ' + i)
+    await host.getByRole('button', { name: 'Start round' }).click()
+    await synced(2)
+    for (const state of states) {
+      expect(state.spades?.hand).toHaveLength(13)
+      expect(Object.keys(state.spades!).sort()).toEqual(
+        ['bids', 'taken', 'hand', 'legal', 'trick', 'lastTrick'].sort(),
+      )
+    }
+    expect(new Set(states.flatMap((state) => state.spades!.hand)).size).toBe(52)
+    for (const [seat, page] of pages.entries()) {
+      await page.getByLabel('Tricks to bid').selectOption(String(seat))
+      await page.getByRole('button', { name: 'Submit bid' }).click()
+      await synced(3 + seat)
+    }
+    const before = states[2]
+    await pages[2].reload()
+    await pages[2].getByRole('heading', { name: 'Spades' }).waitFor()
+    expect(states[2]).toEqual(before)
+    for (let play = 0; play < 52; play++) {
+      const { turn, revision } = states[0]
+      const card = states[turn].spades!.legal[0]
+      await pages[turn].locator(`button[data-card="${card}"]`).click()
+      await synced(revision + 1)
+    }
+    expect(states.every((state) => state.phase === 'finished')).toBe(true)
+    expect(states[0].spades!.scores).toHaveLength(2)
+    await host.getByText(/ win\.|Teams tie\./).waitFor()
+    await host.getByRole('button', { name: 'Start round' }).click()
+    await synced(59)
+    expect(
+      states.every((state) => state.spades?.bids.every((bid) => bid === null)),
+    ).toBe(true)
+    await host.getByText('Your bid.').waitFor()
+    expect(host.url()).toBe(url)
+  } finally {
+    await Promise.all(pages.map((page) => page.close()))
+  }
+})

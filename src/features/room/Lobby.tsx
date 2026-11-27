@@ -1,5 +1,11 @@
 import React from 'react'
-import type { GameId, RoomAction } from '../../../shared/room-protocol'
+import {
+  canStart,
+  gameOptions,
+  isGameId,
+  type GameId,
+  type RoomAction,
+} from '../../../shared/room-protocol'
 type Props = {
   host: boolean
   count: number
@@ -7,27 +13,49 @@ type Props = {
   send: (action: RoomAction) => void
 }
 export function Lobby({ host, count, gameId, send }: Props) {
-  if (!host) return <p>Waiting for the host to deal.</p>
+  const option = gameId && gameOptions[gameId]
+  const required = option && option.min === option.max ? option.min : null
+  const seats = required && (
+    <p>
+      {count} of {required} seats filled
+    </p>
+  )
+  if (!host)
+    return (
+      <>
+        {seats}
+        <p>Waiting for the host to start.</p>
+      </>
+    )
   return (
     <div className="actions">
+      {seats}
       <label>
         Game
         <select
           aria-label="Game"
           value={gameId ?? ''}
           onChange={(e) => {
-            if (e.currentTarget.value === 'fish')
-              send({ type: 'select', gameId: e.currentTarget.value })
+            const value = e.currentTarget.value
+            if (isGameId(value)) send({ type: 'select', gameId: value })
           }}
         >
           <option value="" disabled>
             Choose a game
           </option>
-          <option value="fish">Go Fish</option>
+          {Object.entries(gameOptions).map(([id, option]) => (
+            <option key={id} value={id} disabled={count > option.max}>
+              {option.label} ·{' '}
+              {option.min === option.max
+                ? option.min
+                : option.min + '–' + option.max}{' '}
+              players
+            </option>
+          ))}
         </select>
       </label>
       <button
-        disabled={!gameId || count < 2}
+        disabled={!gameId || !canStart(gameId, count)}
         onClick={() => send({ type: 'start' })}
       >
         Start round

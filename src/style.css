@@ -147,3 +147,26 @@ p[role='alert'] {
     gap: 3px;
   }
 }
+
+.four-board {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 28rem;
+}
+
+.four-board button {
+  padding-inline: 0;
+}
+
+.four-cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #e2e8f0;
+  font-size: clamp(1rem, 5vw, 2rem);
+}
+
+.four-cell[data-seat="0"] { color: #8b292b; }
+.four-cell[data-seat="1"] { color: #135f66; }

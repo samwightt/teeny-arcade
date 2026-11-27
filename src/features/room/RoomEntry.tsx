@@ -11,7 +11,7 @@ export function RoomEntry({ id, onJoin }: { id?: string; onJoin?: () => void }) 
       <p>
         {id
           ? 'Choose a name to join this table.'
-          : 'Create a room and invite your friends to play Go Fish.'}
+          : 'Create a room, choose a game, and invite your friends.'}
       </p>
       <form
         onSubmit={async (e) => {

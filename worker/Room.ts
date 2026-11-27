@@ -1,8 +1,24 @@
 import { Server, type Connection, type ConnectionContext } from 'partyserver'
-import type { RoomCommand, Snapshot } from '../shared/room-protocol'
+import {
+  canStart,
+  gameOptions,
+  isGameId,
+  type RoomCommand,
+  type Snapshot,
+} from '../shared/room-protocol'
 import { ask, deal, finished } from './games/go-fish/rules'
+import { drop, newBoard } from './games/four/rules'
+import { dealHearts, legalHearts, pass, playHeart } from './games/hearts/rules'
+import {
+  bid,
+  dealSpades,
+  legalSpades,
+  playSpade,
+  spadesFinished,
+  spadesScore,
+} from './games/spades/rules'
 import { json } from './json'
-import { readRoomState, type RoomState } from './room-state'
+import { readRoomState, roomPhase, type RoomState } from './room-state'
 
 export type Env = { Room: DurableObjectNamespace<Room>; ASSETS: Fetcher }
 
@@ -42,7 +58,11 @@ export class Room extends Server<Env> {
     if (url.pathname === '/join' && !state)
       return json({ error: 'Room not found.' }, 404)
     if (state && this.seat(req, state) >= 0) return json({ id: this.name })
-    if (state && (state.game || state.members.length >= 4))
+    if (
+      state &&
+      (roomPhase(state) !== 'lobby' ||
+        state.members.length >= gameOptions[state.gameId ?? 'fish'].max)
+    )
       return json({ error: 'Table is full.' }, 409)
     const key = crypto.randomUUID()
     const updated = {
@@ -65,15 +85,38 @@ export class Room extends Server<Env> {
   sendView(conn: Connection<number>, state: RoomState) {
     const g = state.game,
       seat = conn.state!
+    const { hearts, spades } = state
     conn.send(
       JSON.stringify({
         seat,
         note: state.note ?? '',
         names: state.members.map((m) => m.name),
         gameId: state.gameId ?? null,
-        phase: !g ? 'lobby' : finished(g) ? 'finished' : 'playing',
+        phase: roomPhase(state),
         revision: state.revision ?? 0,
-        turn: g?.turn ?? 0,
+        turn: spades?.turn ?? hearts?.turn ?? state.four?.turn ?? g?.turn ?? 0,
+        four: state.four && {
+          board: state.four.board,
+          result: state.four.result,
+        },
+        hearts: hearts && {
+          hand: hearts.hands[seat],
+          legal: legalHearts(hearts, seat),
+          passing: hearts.turn === -1,
+          passed: hearts.passes.map(Boolean),
+          trick: hearts.trick,
+          lastTrick: hearts.lastTrick,
+          scores: hearts.scores,
+        },
+        spades: spades && {
+          hand: spades.hands[seat],
+          legal: legalSpades(spades, seat),
+          bids: spades.bids,
+          taken: spades.taken,
+          trick: spades.trick,
+          lastTrick: spades.lastTrick,
+          scores: spadesFinished(spades) ? spadesScore(spades) : undefined,
+        },
         stock: g?.pond.length ?? 0,
         hand: g?.seats[seat].hand ?? [],
         counts: g?.seats.map((s) => s.hand.length) ?? [],
@@ -104,13 +147,50 @@ export class Room extends Server<Env> {
           rank +
           '. ' +
           (count ? 'Received ' + count + '.' : 'Go fish!')
-      } else if (conn.state !== 0 || (s.game && !finished(s.game)))
+      } else if (m.type === 'drop' && s.four) {
+        drop(s.four, conn.state, m.column)
+      } else if (m.type === 'pass' && s.hearts) {
+        pass(s.hearts, conn.state, m.cards)
+      } else if (m.type === 'play' && s.hearts) {
+        playHeart(s.hearts, conn.state, m.card)
+      } else if (m.type === 'bid' && s.spades) {
+        bid(s.spades, conn.state, m.value)
+      } else if (m.type === 'play' && s.spades) {
+        playSpade(s.spades, conn.state, m.card)
+      } else if (conn.state !== 0 || roomPhase(s) === 'playing') {
         throw Error('Action unavailable.')
-      else if (m.type === 'select' && m.gameId === 'fish') s.gameId = m.gameId
-      else if (m.type === 'start' && s.gameId === 'fish' && s.members.length >= 2) {
-        s.game = deal(s.members.length)
-        s.note = 'The cards are dealt.'
-      } else throw Error('Choose a game and invite another player.')
+      } else if (m.type === 'select' && isGameId(m.gameId)) {
+        if (m.gameId !== s.gameId) {
+          s.game = undefined
+          s.four = undefined
+          s.hearts = undefined
+          s.spades = undefined
+          s.note = undefined
+        }
+        s.gameId = m.gameId
+      } else if (
+        m.type === 'start' &&
+        s.gameId &&
+        canStart(s.gameId, s.members.length)
+      ) {
+        switch (s.gameId) {
+          case 'four':
+            s.four = newBoard()
+            break
+          case 'hearts':
+            s.hearts = dealHearts()
+            break
+          case 'spades':
+            s.spades = dealSpades()
+            break
+          case 'fish':
+            s.game = deal(s.members.length)
+            s.note = 'The cards are dealt.'
+            break
+        }
+      } else {
+        throw Error('Choose a game and invite the required number of players.')
+      }
       s.revision = (s.revision ?? 0) + 1
       this.save(s)
       for (const c of this.getConnections<number>())

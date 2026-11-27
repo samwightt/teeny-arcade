@@ -42,3 +42,38 @@ One new Vitest test ran at a time. The first rendered two independent React subs
 | Existing room selection survives the game ID migration | Stored room decoder was missing | Legacy `selected: true` read as Go Fish with the same members and revision |
 | Game selection travels through the room protocol | The select frame had no game ID | The select frame carried Go Fish and the lobby snapshot restored it after reload |
 | The room route loads on navigation | The home-to-room flow never requested a separate route module | The room route module was first requested on navigation |
+
+## Four in a Row
+
+| Behavior | Observed red | Observed green |
+|---|---|---|
+| Gravity and turn ownership | Rules module missing | Column stacks from the bottom and rejects the other seat |
+| Winning line | Result undefined | Four adjacent pieces win and further drops fail |
+| Draw | Result undefined after 42 drops | Full board reports a draw |
+| Lobby seat count | Selection emitted no action | Host can select and start with exactly two seats |
+| Board controls | Component missing | Active seat can drop and winner disables controls |
+| Worker and browser play | Selection never enabled Start round | Two independent seats finish, reload, and replay |
+
+## Hearts
+
+| Behavior | Observed red | Observed green |
+|---|---|---|
+| Deal and left pass | No rules module | 52 unique cards and atomic exchange |
+| Opening lead and legal follow | No legal-card function | Two of clubs opens and following suit is enforced |
+| Trick resolution and moon scoring | Original score remained after last card | Trick resolves and opponents receive 26 |
+| Four-seat lobby | No seat count for guests | Count visible, start gated until four |
+| Pass and play controls | No Hearts component | Three-card pass and legal play controls |
+| Worker and browser play | Selection never enabled Start round | Four independent seats complete all tricks, recover a hand after reload, and replay |
+
+## Spades
+
+| Behavior | Observed red | Observed green |
+|---|---|---|
+| Deal and bidding order | No rules module | Four hands, ordered legal bids and opposite-seat contracts |
+| Trick play | No legal-card function | Enforced following suit, trump and winner lead |
+| Final partnership scoring | No scoring function | Contracts, overtricks, successful and failed nil score correctly |
+| Four-seat lobby | Selection emitted no action | Host can select Spades and sees four-seat requirement |
+| Bid and score controls | No Spades component | Active seat bids and both teams see final scores |
+| Worker and browser play | Selection never enabled Start round | Four independent seats bid, finish, recover a private hand, and replay |
+| Oversized lobby | Two-seat option had no seat limit label | Three-seat lobby explains the two-seat limit and disables the option |
+| Home entry | Home copy advertised only Go Fish | Real home route introduces game selection |
