@@ -1,0 +1,217 @@
+import { test, beforeAll, afterAll, expect } from 'vitest'
+import { chromium, type Browser, type Page } from '@playwright/test'
+const base = process.env.TEST_BASE_URL ?? 'http://127.0.0.1:8791'
+let browser: Browser
+beforeAll(async () => {
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+})
+afterAll(async () => {
+  await browser?.close()
+})
+async function create(page: Page) {
+  await page.goto(base)
+  await page.getByLabel('Your name').fill('Sam')
+  await page.getByRole('button', { name: 'Create room' }).click()
+  await page.waitForURL(/\/room\/[a-f0-9-]{36}$/)
+}
+test('create a named host seat from home', async () => {
+  const page = await browser.newPage()
+  page.setDefaultTimeout(3500)
+  await create(page)
+  await page.getByText('Sam · Host').waitFor()
+  await page.close()
+})
+async function join(page: Page, url: string, name: string) {
+  await page.goto(url)
+  await page.getByLabel('Your name').fill(name)
+  await page.getByRole('button', { name: 'Join room' }).click()
+  await page.getByText(name, { exact: true }).waitFor()
+}
+test('an independent visitor joins by invite and both seats survive reload', async () => {
+  const host = await browser.newPage(),
+    guest = await browser.newPage()
+  host.setDefaultTimeout(4000)
+  guest.setDefaultTimeout(4000)
+  await create(host)
+  await join(guest, host.url(), 'Jo')
+  await host.getByText('Jo', { exact: true }).waitFor()
+  await guest.reload()
+  await guest.getByText('Jo', { exact: true }).waitFor()
+  expect(await guest.context().cookies()).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ httpOnly: true, sameSite: 'Strict' }),
+    ]),
+  )
+  await host.close()
+  await guest.close()
+})
+async function four() {
+  const pages = await Promise.all(
+    Array.from({ length: 4 }, () =>
+      browser.newPage({ viewport: { width: 390, height: 844 } }),
+    ),
+  )
+  const states: any[] = []
+  for (const [i, p] of pages.entries()) {
+    p.setDefaultTimeout(4500)
+    p.on('websocket', (ws) =>
+      ws.on('framereceived', (f) => {
+        try {
+          const snap = JSON.parse(String(f.payload))
+          if (snap.names) states[i] = snap
+        } catch {
+          /* Vite HMR */
+        }
+      }),
+    )
+  }
+  await create(pages[0])
+  for (let i = 1; i < 4; i++)
+    await join(pages[i], pages[0].url(), 'Player ' + i)
+  await pages[0].getByLabel('Game', { exact: true }).selectOption('fish')
+  await pages[0].getByRole('button', { name: 'Start round' }).click()
+  await expect.poll(() => states.every((s) => s?.hand?.length > 0)).toBe(true)
+  return { pages, states }
+}
+test('four seats receive only their own private deal over live sockets', async () => {
+  const { pages, states } = await four()
+  for (const [seat, state] of states.entries()) {
+    expect(state.seat).toBe(seat)
+    expect(Object.keys(state).sort()).toEqual(
+      [
+        'books',
+        'counts',
+        'hand',
+        'names',
+        'note',
+        'phase',
+        'revision',
+        'seat',
+        'selected',
+        'stock',
+        'turn',
+      ].sort(),
+    )
+    expect(state.stock).toBe(32)
+    expect(state.counts).toEqual(states.map((s) => s.hand.length))
+    expect(state.hand.length + 4 * state.books[seat].length).toBe(5)
+    expect(state.phase).toBe('playing')
+  }
+  await Promise.all(pages.map((p) => p.close()))
+})
+test('play a complete round, reclaim the private hand, and redeal in the same room', async () => {
+  const { pages, states } = await four()
+  const url = pages[0].url(),
+    previous = states[1]
+  states[1] = undefined
+  await pages[1].reload()
+  await expect.poll(() => states[1]).toEqual(previous)
+  let asks = 0
+  while (states[0].phase === 'playing') {
+    expect(++asks).toBeLessThan(400)
+    const { turn, revision } = states[0],
+      active = states[turn],
+      page = pages[turn]
+    const opponents = states.filter((s) => s.seat !== turn && s.hand.length)
+    const opponent =
+      opponents.find((s) =>
+        s.hand.some((r: number) => active.hand.includes(r)),
+      ) ?? opponents[asks % opponents.length]
+    const rank =
+      active.hand.find((r: number) => opponent.hand.includes(r)) ??
+      active.hand[asks % active.hand.length]
+    await page
+      .getByLabel('Opponent', { exact: true })
+      .selectOption(String(opponent.seat))
+    await page.getByLabel('Rank', { exact: true }).selectOption(String(rank))
+    await page.getByRole('button', { name: 'Ask for cards' }).click()
+    await expect
+      .poll(() => states.every((s) => s.revision === revision + 1), {
+        interval: 10,
+      })
+      .toBe(true)
+  }
+  expect(states[0].books.flat().length).toBe(13)
+  await pages[0].getByRole('heading', { name: 'Round complete' }).waitFor()
+  await pages[0].getByText(/won with|tied with/).waitFor()
+  await pages[0].getByRole('button', { name: 'Start round' }).click()
+  await expect
+    .poll(() => states.every((s) => s.phase === 'playing' && s.stock === 32))
+    .toBe(true)
+  expect(pages[0].url()).toBe(url)
+  await Promise.all(pages.map((p) => p.close()))
+})
+test('Vite compiles the lobby with React Compiler', async () => {
+  const code = await (await fetch(base + '/src/Lobby.tsx')).text()
+  expect(code.includes('react.memo_cache_sentinel')).toBe(true)
+})
+test('the copy button shares a clean invite without the host credential', async () => {
+  const ctx = await browser.newContext({
+    permissions: ['clipboard-read', 'clipboard-write'],
+  })
+  const page = await ctx.newPage()
+  page.setDefaultTimeout(3500)
+  await create(page)
+  await page.getByRole('button', { name: 'Copy invite link' }).click()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    page.url(),
+  )
+  expect(new URL(page.url()).search + new URL(page.url()).hash).toBe('')
+  await ctx.close()
+})
+test('mobile entry fits the viewport and provides a touch-sized create button', async () => {
+  const p = await browser.newPage({ viewport: { width: 320, height: 640 } })
+  await p.goto(base)
+  const button = p.getByRole('button', { name: 'Create room' })
+  const rect = await button.boundingBox()
+  expect(rect!.height).toBeGreaterThanOrEqual(44)
+  expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  await p.close()
+})
+test('a lost game socket reconnects to the same private seat without reloading', async () => {
+  const { pages, states } = await four()
+  const p = pages[2],
+    before = states[2]
+  // Toggle Chromium network connectivity, independently of any other seat.
+  await p.context().setOffline(true)
+  await p.getByText('Reconnecting…', { exact: true }).waitFor()
+  states[2] = undefined
+  await p.context().setOffline(false)
+  await expect.poll(() => states[2], { timeout: 20000 }).toEqual(before)
+  await Promise.all(pages.map((p) => p.close()))
+})
+test('the table announces the public result of an ask', async () => {
+  const { pages, states } = await four()
+  const host = pages[0],
+    rank = states[0].hand[0]
+  await host.getByLabel('Rank', { exact: true }).selectOption(String(rank))
+  await host.getByLabel('Opponent', { exact: true }).selectOption('1')
+  await host.getByRole('button', { name: 'Ask for cards' }).click()
+  await pages[3].getByText(/Sam asked Player 1/).waitFor()
+  await Promise.all(pages.map((p) => p.close()))
+})
+test('an invite alone cannot read or control an occupied table', async () => {
+  const { pages, states } = await four()
+  const guest = await browser.newPage()
+  await guest.goto(pages[0].url())
+  const messages = await guest.evaluate(async () => {
+    const path = location.pathname.replace('/room/', '/parties/room/')
+    const ws = new WebSocket('ws://' + location.host + path)
+    const received: unknown[] = []
+    return await new Promise<unknown[]>((resolve) => {
+      ws.onmessage = (e) => {
+        received.push(JSON.parse(e.data))
+        if (received.length === 1)
+          ws.send(JSON.stringify({ type: 'start', revision: 0 }))
+        else {
+          ws.close()
+          resolve(received)
+        }
+      }
+    })
+  })
+  expect(messages).toEqual([{ join: true }, { error: 'Join the room first.' }])
+  expect(states.every((s) => s.phase === 'playing')).toBe(true)
+  await guest.close()
+  await Promise.all(pages.map((p) => p.close()))
+})
