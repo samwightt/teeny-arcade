@@ -222,3 +222,47 @@ opponent uncovered. The team that reveals the kill card loses. Yellow
 and green are the starting colors, and the host can choose two distinct
 colors from the palette. The numbered team labels stay the same. A
 replay deals a fresh key and retains the chosen colors.
+
+## In-game screenshots
+
+These are player views taken during live local multiplayer rounds.
+
+### Go Fish
+
+![Go Fish mid-round with a private hand, opponent card counts, and the controls for asking for a rank](docs/screenshots/go-fish.png)
+
+### Four in a Row
+
+![Four in a Row with both players' pieces already on the board and a move available](docs/screenshots/four-in-a-row.png)
+
+### Hearts
+
+![Hearts during trick play with points, recent plays, and the active seat's hand](docs/screenshots/hearts.png)
+
+### Spades
+
+![Spades after bidding, with partnerships, the current trick, and the active seat's hand](docs/screenshots/spades.png)
+
+### Pip Rally
+
+![Pip Rally with one die held, two rolls used, and scores and previews on the table](docs/screenshots/pip-rally.png)
+
+### Hong Kong Mahjong
+
+![Hong Kong Mahjong with one private rack, public discards, and the remaining wall count](docs/screenshots/hong-kong-mahjong.png)
+
+### Texas Hold’em
+
+![Texas Hold’em with the flop dealt, an active bet, and the current player's hole cards](docs/screenshots/texas-holdem.png)
+
+### Nerts
+
+![Nerts during simultaneous play, showing shared foundations beside one player's personal layout](docs/screenshots/nerts.png)
+
+### BS
+
+![BS with a face-down declaration awaiting a pass or challenge from an opponent](docs/screenshots/bs.png)
+
+### Spymaster
+
+![Spymaster from a team lead's view, with a clue in progress and the private key visible](docs/screenshots/spymaster.png)
