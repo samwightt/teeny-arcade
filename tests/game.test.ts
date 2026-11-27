@@ -1,6 +1,6 @@
 import { test } from 'vitest'
 import assert from 'node:assert/strict'
-import * as fish from '../worker/game.ts'
+import * as fish from '../worker/games/go-fish/rules.ts'
 
 test('a two-player deal gives seven cards each and leaves 38 in the pond', () => {
   const g = fish.deal(2, () => 0.37)

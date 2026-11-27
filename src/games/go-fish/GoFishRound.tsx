@@ -1,12 +1,12 @@
 import React from 'react'
-import type { Snapshot } from '../worker'
-export function face(rank: number) {
+import type { Snapshot } from '../../../shared/room-protocol'
+function face(rank: number) {
   return (
     ({ 1: 'A', 11: 'J', 12: 'Q', 13: 'K' } as Record<number, string>)[rank] ??
     String(rank)
   )
 }
-export function Round({
+function Round({
   v,
   ask,
 }: {
@@ -79,5 +79,26 @@ export function Round({
         </form>
       )}
     </section>
+  )
+}
+
+export function GoFishRound({
+  view,
+  ask,
+}: {
+  view: Snapshot
+  ask: (target: number, rank: number) => void
+}) {
+  return (
+    <>
+      <Round key={view.revision} v={view} ask={ask} />
+      <h3>Scoreboard</h3>
+      {view.names.map((name, i) => (
+        <p key={i}>
+          {name} · {view.counts[i]} cards · {view.books[i].length} books{' '}
+          {view.books[i].map(face).join(' ')}
+        </p>
+      ))}
+    </>
   )
 }

@@ -34,3 +34,11 @@ One new Vitest test ran at a time. The first rendered two independent React subs
 | Disconnect keeps the last hand and affects only its room | Connected flag was undefined | 2/2 |
 | Room errors clear on the next snapshot | Missing reportError action | 3/3 |
 | A reconnect that requires joining releases the old hand | Missing requireJoin action | 4/4 |
+
+## Room boundaries and lazy routing
+
+| Behavior | Observed red | Observed green |
+|---|---|---|
+| Existing room selection survives the game ID migration | Stored room decoder was missing | Legacy `selected: true` read as Go Fish with the same members and revision |
+| Game selection travels through the room protocol | The select frame had no game ID | The select frame carried Go Fish and the lobby snapshot restored it after reload |
+| The room route loads on navigation | The home-to-room flow never requested a separate route module | The room route module was first requested on navigation |

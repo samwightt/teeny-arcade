@@ -87,7 +87,7 @@ test('four seats receive only their own private deal over live sockets', async (
         'phase',
         'revision',
         'seat',
-        'selected',
+        'gameId',
         'stock',
         'turn',
       ].sort(),
@@ -142,7 +142,7 @@ test('play a complete round, reclaim the private hand, and redeal in the same ro
   await Promise.all(pages.map((p) => p.close()))
 })
 test('Vite compiles the lobby with React Compiler', async () => {
-  const code = await (await fetch(base + '/src/Lobby.tsx')).text()
+  const code = await (await fetch(base + '/src/features/room/Lobby.tsx')).text()
   expect(code.includes('react.memo_cache_sentinel')).toBe(true)
 })
 test('the copy button shares a clean invite without the host credential', async () => {
@@ -215,3 +215,55 @@ test('an invite alone cannot read or control an occupied table', async () => {
   await guest.close()
   await Promise.all(pages.map((p) => p.close()))
 })
+
+test('the host selection sends and persists the Go Fish game ID', async () => {
+  const host = await browser.newPage()
+  const sent: unknown[] = []
+  const received: unknown[] = []
+  host.on('websocket', (socket) => {
+    if (!new URL(socket.url()).pathname.startsWith('/parties/room/')) return
+    socket.on('framesent', ({ payload }) => sent.push(JSON.parse(String(payload))))
+    socket.on('framereceived', ({ payload }) => received.push(JSON.parse(String(payload))))
+  })
+  try {
+    await create(host)
+    await host.getByLabel('Game', { exact: true }).selectOption('fish')
+    await expect.poll(() => sent).toContainEqual({
+      type: 'select',
+      gameId: 'fish',
+      revision: 0,
+    })
+    const selection = expect.objectContaining({
+      gameId: 'fish',
+      phase: 'lobby',
+      revision: 1,
+    })
+    await expect.poll(() => received).toContainEqual(selection)
+    received.length = 0
+    await host.reload()
+    await expect.poll(() => received).toContainEqual(selection)
+  } finally {
+    await host.close()
+  }
+})
+
+test.skipIf(Boolean(process.env.TEST_BASE_URL))(
+  'the room route loads only when entered',
+  async () => {
+    const page = await browser.newPage()
+    try {
+      const roomModule = /\/src\/app\/room\.lazy\.tsx(?:\?|$)/
+      const requested: string[] = []
+      page.on('request', (request) => requested.push(request.url()))
+      await page.goto(base)
+      await page.getByLabel('Your name').fill('Sam')
+      expect(requested.some((url) => roomModule.test(url))).toBe(false)
+
+      await page.getByRole('button', { name: 'Create room' }).click()
+      await page.getByText('Sam · Host').waitFor()
+      expect(requested.some((url) => roomModule.test(url))).toBe(true)
+    } finally {
+      await page.close()
+    }
+  },
+)

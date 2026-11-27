@@ -1,5 +1,5 @@
 import { createStore } from 'zustand/vanilla'
-import type { Snapshot } from '../worker'
+import type { Snapshot } from '../../../shared/room-protocol'
 
 type RoomState = {
   error: string

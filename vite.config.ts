@@ -1,8 +1,7 @@
 import { defineConfig } from 'vite'
 import { cloudflare } from '@cloudflare/vite-plugin'
-import react, { reactCompilerPreset } from '@vitejs/plugin-react'
-import babel from '@rolldown/plugin-babel'
+import react from '@vitejs/plugin-react'
 export default defineConfig({
-  plugins: [react(), babel({ presets: [reactCompilerPreset()] }), cloudflare()],
+  plugins: [react({ compiler: true }), cloudflare()],
   server: { port: 8787, strictPort: true },
 })

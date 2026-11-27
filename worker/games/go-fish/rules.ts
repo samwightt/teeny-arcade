@@ -58,3 +58,7 @@ function prepare(g: Game) {
     g.turn = (g.turn + 1) % g.seats.length
   }
 }
+
+export function finished(g: Game) {
+  return g.seats.every((s) => !s.hand.length) && !g.pond.length
+}

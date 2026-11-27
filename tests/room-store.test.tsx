@@ -3,13 +3,13 @@ import React from 'react'
 import { act, render } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { useStore } from 'zustand'
-import { createRoomStore } from '../src/room-store'
-import type { Snapshot } from '../worker'
+import { createRoomStore } from '../src/features/room/room-store'
+import type { Snapshot } from '../shared/room-protocol'
 
 const snapshot: Snapshot = {
   seat: 0,
   names: ['Sam', 'Jo'],
-  selected: true,
+  gameId: 'fish',
   phase: 'playing',
   revision: 2,
   turn: 0,
