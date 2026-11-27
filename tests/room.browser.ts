@@ -938,3 +938,64 @@ test('four Spymaster seats keep the key private, clear the grid, and replay a ki
     await Promise.all(pages.map((page) => page.close()))
   }
 })
+
+test('four Euchre seats finish a partnership match, restore the hand, and replay', async () => {
+  const { pages, states, synced } = await monitoredTable()
+  const host = pages[0]
+  let revision = 2
+  try {
+    await create(host)
+    const url = host.url()
+    await host.getByLabel('Game', { exact: true }).selectOption('euchre')
+    for (let i = 1; i < 4; i++) await join(pages[i], url, 'Player ' + i)
+    await host.getByRole('button', { name: 'Start round' }).click()
+    await synced(revision)
+    expect(new Set(states.flatMap((state) => state.euchre!.hand)).size).toBe(20)
+    expect(
+      states.every((state) => !Object.hasOwn(state.euchre!, 'hands')),
+    ).toBe(true)
+    const before = states[2]
+    await pages[2].reload()
+    await pages[2].getByRole('heading', { name: 'Euchre' }).waitFor()
+    expect(states[2]).toEqual(before)
+
+    for (let hand = 0; hand < 19; hand++) {
+      const { dealer, turn } = states[0].euchre!
+      if (hand === 0) await pages[turn].getByLabel('Go alone').check()
+      await pages[turn].getByRole('button', { name: /^Order up / }).click()
+      await synced(++revision)
+      expect(states[dealer].euchre!.hand).toHaveLength(6)
+      await pages[dealer]
+        .getByRole('button', { name: /^Discard / })
+        .first()
+        .click()
+      await synced(++revision)
+      for (let count = 0; states[0].phase === 'playing'; count++) {
+        expect(count).toBeLessThan(20)
+        const active = states[0].euchre!.turn
+        const card = states[active].euchre!.legal[0]
+        await pages[active]
+          .locator(`button[data-euchre-card="${card}"]`)
+          .click()
+        await synced(++revision)
+      }
+      const view = states[0].euchre!
+      expect(view.taken[0] + view.taken[1]).toBe(5)
+      if (view.result!.matchWinner !== undefined) {
+        await pages[3].getByText(/win the match\./).waitFor()
+        await host.getByRole('button', { name: 'Start round' }).click()
+        await synced(++revision)
+        expect(states[0].euchre!.points).toEqual([0, 0])
+        expect(host.url()).toBe(url)
+        return
+      }
+      await host.getByRole('button', { name: 'Start round' }).click()
+      await synced(++revision)
+      expect(states[0].euchre!.points).toEqual(view.points)
+      expect(states[0].euchre!.dealer).toBe((dealer + 1) % 4)
+    }
+    throw Error('Neither partnership reached ten points.')
+  } finally {
+    await Promise.all(pages.map((page) => page.close()))
+  }
+})

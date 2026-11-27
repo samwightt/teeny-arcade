@@ -8,6 +8,7 @@ import { HoldemRound } from '../../games/holdem/HoldemRound'
 import { NertsRound } from '../../games/nerts/NertsRound'
 import { BsRound } from '../../games/bs/BsRound'
 import { SpyRound } from '../../games/spymaster/SpyRound'
+import { EuchreRound } from '../../games/euchre/EuchreRound'
 import { GoFishRound } from '../../games/go-fish/GoFishRound'
 import { Lobby } from './Lobby'
 import { RoomEntry } from './RoomEntry'
@@ -46,6 +47,13 @@ export function RoomScreen({ id }: { id: string }) {
           {i === 0 ? ' · Host' : ''}
         </p>
       ))}
+      {view?.euchre && (
+        <EuchreRound
+          view={view.euchre}
+          names={view.names}
+          send={(move) => send({ type: 'euchre-act', move })}
+        />
+      )}
       {view?.spy && <SpyRound view={view.spy} names={view.names} send={send} />}
       {view?.bs && <BsRound view={view.bs} names={view.names} send={send} />}
       {view?.nerts && (

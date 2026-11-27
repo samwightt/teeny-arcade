@@ -1,3 +1,4 @@
+import type { EuchreMove, EuchreView } from './games/euchre'
 import type { SpyAction, SpyView } from './games/spymaster'
 import type { BsAction, BsView } from './games/bs'
 import type { NertsMove, NertsView } from './games/nerts'
@@ -11,6 +12,7 @@ export const gameOptions = {
   hearts: { label: 'Hearts', min: 4, max: 4 },
   'pip-rally': { label: 'Pip Rally', min: 2, max: 4 },
   spades: { label: 'Spades', min: 4, max: 4 },
+  euchre: { label: 'Euchre', min: 4, max: 4 },
   spymaster: { label: 'Spymaster', min: 4, max: 4 },
   bs: { label: 'BS', min: 4, max: 4 },
   nerts: { label: 'Nerts', min: 4, max: 4 },
@@ -35,6 +37,7 @@ export type RoomAction =
   | MahjongAction
   | { type: 'select'; gameId: GameId }
   | { type: 'start' }
+  | { type: 'euchre-act'; move: EuchreMove }
   | { type: 'nerts-act'; round: string; sequence: number; move: NertsMove }
   | { type: 'holdem-act'; move: HoldemMove }
   | { type: 'roll'; hold: number[] }
@@ -66,6 +69,7 @@ export type Snapshot = {
   nerts?: NertsView
   bs?: BsView
   spy?: SpyView
+  euchre?: EuchreView
   stock: number
   hand: number[]
   counts: number[]

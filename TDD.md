@@ -169,3 +169,17 @@ One new Vitest test ran at a time. The first rendered two independent React subs
 | React grid and clue | No component | Leads and guessers see the appropriate controls and labels |
 | React customization and result | No team color control | Host color choice and kill-card result are accessible |
 | Worker and browser play | Lobby lacked Spymaster | Four browsers preserve key privacy, clear a team, and replay to a kill-card loss |
+
+## Euchre
+
+| Behavior | Observed red | Observed green |
+|---|---|---|
+| Deal and private view | No hand module | Five private cards per seat and a public turn-up |
+| Order up | No trump action | Dealer picks up and discards privately |
+| Second-round bidding | No pass action | Different suits offered and dealer cannot pass twice |
+| Bowers and follow suit | No play action | Left bower follows trump and right bower wins |
+| Lone hand and match scoring | No result on fifth trick | Partner sits out, lone march earns four, replay resets at 10 |
+| React bidding | No component | Active bidder can order up and go alone |
+| React discard and play | No discard control | Dealer can discard; only legal plays are enabled |
+| React score display | Showed a bidding prompt after completion | Both teams see totals and match winner |
+| Worker and browser play | Lobby lacked Euchre | Four browsers retain private hands, finish a match, and start a new one |

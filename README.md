@@ -223,6 +223,30 @@ and green are the starting colors, and the host can choose two distinct
 colors from the palette. The numbered team labels stay the same. A
 replay deals a fresh key and retains the chosen colors.
 
+### Euchre
+
+Four players sit across from their partners. Each hand uses the 24
+cards from nine through ace, five to each seat. The dealer turns up
+one card. Starting to the dealer's left, players may order up its
+suit or pass. If someone orders it up, the dealer takes the card and
+discards one privately. After four passes, players can name any of
+the other three suits. This table uses stick the dealer, so the
+dealer must choose a suit if everyone else passes again.
+
+The jack of trump ranks first. The jack of the other suit of the
+same color ranks second and counts as trump for following suit.
+Follow the suit led when possible. The highest trump wins the trick,
+or the highest card of the suit led if nobody played trump. The
+winner leads next. A player who calls trump may go alone, in which
+case their partner sits out that hand.
+
+Makers earn one point for three or four tricks, two for all five,
+or four for all five alone. Defenders earn two if the makers take
+fewer than three. After each hand, the deal rotates. The first team
+to 10 wins the match, and the next hand starts a fresh match.
+
+[Bicycle’s Euchre rules](https://bicyclecards.com/how-to-play/euchre)
+
 ## In-game screenshots
 
 These are player views taken during live local multiplayer rounds.
@@ -266,3 +290,7 @@ These are player views taken during live local multiplayer rounds.
 ### Spymaster
 
 ![Spymaster from a team lead's view, with a clue in progress and the private key visible](docs/screenshots/spymaster.png)
+
+### Euchre
+
+![Euchre during a trick with the trump suit, partnership totals, and the active player's hand](docs/screenshots/euchre.png)

@@ -30,6 +30,7 @@ import { act as holdemAct, holdemView, replayHoldem } from './games/holdem/hand'
 import { actNerts, dealNerts, nertsView } from './games/nerts/hand'
 import { bsView, dealBs, declare, respond } from './games/bs/hand'
 import { applySpyAction, dealSpymaster, spyView } from './games/spymaster/rules'
+import { actEuchre, dealEuchre, euchreView } from './games/euchre/hand'
 import { json } from './json'
 import { readRoomState, roomPhase, type RoomState } from './room-state'
 
@@ -98,7 +99,8 @@ export class Room extends Server<Env> {
   sendView(conn: Connection<number>, state: RoomState) {
     const g = state.game,
       seat = conn.state!
-    const { hearts, spades, pip, mahjong, holdem, nerts, bs, spy } = state
+    const { hearts, spades, pip, mahjong, holdem, nerts, bs, spy, euchre } =
+      state
     conn.send(
       JSON.stringify({
         seat,
@@ -108,6 +110,7 @@ export class Room extends Server<Env> {
         phase: roomPhase(state),
         revision: state.revision ?? 0,
         turn:
+          euchre?.turn ??
           bs?.turn ??
           holdem?.turn ??
           mahjong?.turn ??
@@ -145,6 +148,7 @@ export class Room extends Server<Env> {
         nerts: nerts && nertsView(nerts, seat),
         bs: bs && bsView(bs, seat),
         spy: spy && spyView(spy, seat),
+        euchre: euchre && euchreView(euchre, seat),
         stock: g?.pond.length ?? 0,
         hand: g?.seats[seat].hand ?? [],
         counts: g?.seats.map((s) => s.hand.length) ?? [],
@@ -233,6 +237,8 @@ export class Room extends Server<Env> {
           m.type === 'spy-color')
       ) {
         applySpyAction(s.spy, conn.state, m)
+      } else if (m.type === 'euchre-act' && s.euchre) {
+        actEuchre(s.euchre, conn.state, m.move)
       } else if (conn.state !== 0 || roomPhase(s) === 'playing') {
         throw Error('Action unavailable.')
       } else if (m.type === 'select' && isGameId(m.gameId)) {
@@ -247,6 +253,7 @@ export class Room extends Server<Env> {
           s.nerts = undefined
           s.bs = undefined
           s.spy = undefined
+          s.euchre = undefined
           s.note = undefined
         }
         s.gameId = m.gameId
@@ -282,6 +289,9 @@ export class Room extends Server<Env> {
             break
           case 'spymaster':
             s.spy = dealSpymaster(s.spy?.colors)
+            break
+          case 'euchre':
+            s.euchre = dealEuchre(s.euchre)
             break
           case 'fish':
             s.game = deal(s.members.length)

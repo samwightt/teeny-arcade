@@ -11,10 +11,10 @@ Shipped on main
 - Traditional multiplayer Nerts
 - BS (Bullshit / Cheat)
 - Spymaster
+- Four-player partnership Euchre
 
 Remaining, in order
-1. Four-player partnership Euchre
-2. Contract Bridge
+1. Contract Bridge
 
 Spymaster rules, in Sam’s words
 

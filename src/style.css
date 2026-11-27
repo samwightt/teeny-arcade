@@ -354,3 +354,9 @@ p[role='alert'] {
 .spy-grid small {
   font-size: .75rem;
 }
+
+.euchre-alone {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
