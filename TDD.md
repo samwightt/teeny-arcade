@@ -183,3 +183,20 @@ One new Vitest test ran at a time. The first rendered two independent React subs
 | React discard and play | No discard control | Dealer can discard; only legal plays are enabled |
 | React score display | Showed a bidding prompt after completion | Both teams see totals and match winner |
 | Worker and browser play | Lobby lacked Euchre | Four browsers retain private hands, finish a match, and start a new one |
+
+## Contract Bridge
+
+| Behavior | Observed red | Observed green |
+|---|---|---|
+| Made contracts and premiums | No scoring module | Contract, overtrick, double and slam points score correctly |
+| Undertricks | Losing contract earned negative overtricks | Defenders receive the vulnerability and doubling penalty |
+| Rubber ledger | No score recording | 100 below wins a game and the second game settles the rubber |
+| Deal and privacy | No hand module | Dealer opens and all four hands are private |
+| Contract auction | No call action | Ascending bids, doubles, redoubles, and first declarer |
+| Passed out | Four passes left the hand active | No points change and next dealer rotates |
+| Dummy and legal plays | No play action | Opening lead reveals dummy and only declarer controls it |
+| Final trick and replay | No result after 13 tricks | Scores settle and a new rubber resets the ledger |
+| React auction | No component | Only current bidder has auction controls |
+| React dummy | No dummy rack | Public rack shows after the opening lead, with legal declarer controls |
+| React scoring | Continued showing the active turn | Contract outcome and full ledger are visible |
+| Worker and browser play | Lobby lacked Contract Bridge | Four browsers bid, expose dummy, finish all 13 tricks, and replay |

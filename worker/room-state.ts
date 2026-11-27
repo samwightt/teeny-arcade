@@ -21,6 +21,8 @@ import type { SpyGame } from './games/spymaster/rules'
 
 import type { EuchreHand } from './games/euchre/hand'
 
+import type { BridgeHand } from './games/bridge/hand'
+
 type Member = { name: string; key: string }
 
 export type RoomState = {
@@ -37,6 +39,7 @@ export type RoomState = {
   bs?: BsHand
   spy?: SpyGame
   euchre?: EuchreHand
+  bridge?: BridgeHand
   revision?: number
   note?: string
 }
@@ -61,5 +64,6 @@ export function roomPhase(state: RoomState): Snapshot['phase'] {
   if (state.bs) return state.bs.winner === undefined ? 'playing' : 'finished'
   if (state.spy) return state.spy.result ? 'finished' : 'playing'
   if (state.euchre) return state.euchre.result ? 'finished' : 'playing'
+  if (state.bridge) return state.bridge.result ? 'finished' : 'playing'
   return 'lobby'
 }

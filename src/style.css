@@ -360,3 +360,17 @@ p[role='alert'] {
   align-items: center;
   min-height: 44px;
 }
+
+.bridge-auction {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+}
+
+.bridge-auction li {
+  padding: 4px 8px;
+  border: 1px solid #bac9ac;
+  border-radius: 5px;
+}

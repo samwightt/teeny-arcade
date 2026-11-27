@@ -9,6 +9,7 @@ import { NertsRound } from '../../games/nerts/NertsRound'
 import { BsRound } from '../../games/bs/BsRound'
 import { SpyRound } from '../../games/spymaster/SpyRound'
 import { EuchreRound } from '../../games/euchre/EuchreRound'
+import { BridgeRound } from '../../games/bridge/BridgeRound'
 import { GoFishRound } from '../../games/go-fish/GoFishRound'
 import { Lobby } from './Lobby'
 import { RoomEntry } from './RoomEntry'
@@ -47,6 +48,13 @@ export function RoomScreen({ id }: { id: string }) {
           {i === 0 ? ' · Host' : ''}
         </p>
       ))}
+      {view?.bridge && (
+        <BridgeRound
+          view={view.bridge}
+          names={view.names}
+          send={(move) => send({ type: 'bridge-act', move })}
+        />
+      )}
       {view?.euchre && (
         <EuchreRound
           view={view.euchre}

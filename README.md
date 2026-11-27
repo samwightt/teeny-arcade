@@ -247,6 +247,37 @@ to 10 wins the match, and the next hand starts a fresh match.
 
 [Bicycle’s Euchre rules](https://bicyclecards.com/how-to-play/euchre)
 
+### Contract Bridge
+
+Four players play rubber bridge in opposite-seat partnerships. Each
+seat receives 13 cards. The dealer calls first. A bid names one to
+seven tricks above six and a trump suit or no trump. Bids must increase
+in level or strain, in the order clubs, diamonds, hearts, spades,
+no trump. The opponents can double a standing bid. The bidding side
+can redouble it. A new bid replaces any double or redouble.
+
+Three passes after a contract call close the auction. The first player
+on the declaring side to bid the final strain is declarer. The seat
+to declarer's left makes the opening lead, then declarer's partner
+lays down dummy and declarer plays both hands. Follow suit when
+possible. Highest trump wins, or highest of the led suit without
+trump. The winner leads next. Four opening passes score nothing and
+the next deal moves clockwise.
+
+Made contract tricks go below the line. Minor suits score 20 per bid
+trick, majors 30, and no trump scores 40 for the first and 30 for each
+additional bid trick. Doubled and redoubled contract points multiply
+by two and four. Overtricks, undertrick penalties, slam bonuses and
+doubled-contract premiums go above the line. A game takes 100 below
+the line. It clears both partial scores and makes its winners
+vulnerable. The second game for one side ends the rubber and gives
+that side 700 bonus points for a sweep or 500 otherwise. The highest
+overall total wins. The next hand starts a fresh rubber after it ends.
+This table plays all 13 tricks and uses the common option to omit
+honor bonuses.
+
+[American Contract Bridge League scoring and play](https://acbl.org/learn/)
+
 ## In-game screenshots
 
 These are player views taken during live local multiplayer rounds.
@@ -294,3 +325,7 @@ These are player views taken during live local multiplayer rounds.
 ### Euchre
 
 ![Euchre during a trick with the trump suit, partnership totals, and the active player's hand](docs/screenshots/euchre.png)
+
+### Contract Bridge
+
+![Contract Bridge during a trick with the auction, exposed dummy, and the declarer's available cards](docs/screenshots/contract-bridge.png)

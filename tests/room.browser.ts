@@ -999,3 +999,81 @@ test('four Euchre seats finish a partnership match, restore the hand, and replay
     await Promise.all(pages.map((page) => page.close()))
   }
 })
+
+test('four Contract Bridge seats bid, reveal dummy, finish a hand, and replay', async () => {
+  const { pages, states, synced } = await monitoredTable()
+  const host = pages[0]
+  let revision = 2
+  try {
+    await create(host)
+    const url = host.url()
+    await host.getByLabel('Game', { exact: true }).selectOption('bridge')
+    for (let i = 1; i < 4; i++) await join(pages[i], url, 'Player ' + i)
+    await host.getByRole('button', { name: 'Start round' }).click()
+    await synced(revision)
+    expect(new Set(states.flatMap((state) => state.bridge!.hand)).size).toBe(52)
+    expect(
+      states.every((state) => !Object.hasOwn(state.bridge!, 'hands')),
+    ).toBe(true)
+    await host.getByLabel('Contract bid').selectOption('4')
+    await host.getByRole('button', { name: 'Bid', exact: true }).click()
+    await synced(++revision)
+    for (const seat of [1, 2, 3]) {
+      await pages[seat]
+        .getByRole('button', { name: 'Pass', exact: true })
+        .click()
+      await synced(++revision)
+    }
+    expect(states[0].bridge!.contract).toEqual({
+      level: 1,
+      strain: 4,
+      declarer: 0,
+      multiplier: 1,
+    })
+    expect(states.every((state) => state.bridge!.dummy === undefined)).toBe(
+      true,
+    )
+    const before = states[3]
+    await pages[3].reload()
+    await pages[3].getByRole('heading', { name: 'Contract Bridge' }).waitFor()
+    expect(states[3]).toEqual(before)
+    const dummyCards = states[2].bridge!.hand
+    for (let play = 0; play < 52; play++) {
+      const current = states[0].bridge!
+      const seat = current.controller!
+      const card = states[seat].bridge!.legal[0]
+      await pages[seat].locator(`button[data-bridge-card="${card}"]`).click()
+      await synced(++revision)
+      if (play === 0) {
+        expect(states.every((state) => state.bridge!.dummy?.seat === 2)).toBe(
+          true,
+        )
+        expect(states[3].bridge!.dummy!.hand).toEqual(dummyCards)
+        expect(states[0].bridge!.controller).toBe(0)
+        expect(states[2].bridge!.legal).toEqual([])
+      }
+    }
+    const view = states[0].bridge!
+    expect(view.taken[0] + view.taken[1]).toBe(13)
+    expect(view.result?.kind).toBe('played')
+    expect(
+      view.ledger.totals.reduce((sum, total) => sum + total, 0),
+    ).toBeGreaterThan(0)
+    await pages[3].getByText(/^Contract (made|down)/).waitFor()
+    await host.getByRole('button', { name: 'Start round' }).click()
+    await synced(++revision)
+    expect(states[0].bridge!.dealer).toBe(1)
+    expect(states[0].bridge!.ledger).toEqual(view.ledger)
+    for (const seat of [1, 2, 3, 0]) {
+      await pages[seat]
+        .getByRole('button', { name: 'Pass', exact: true })
+        .click()
+      await synced(++revision)
+    }
+    await pages[3].getByText('Passed out. No contract.').waitFor()
+    expect(states[0].bridge!.ledger).toEqual(view.ledger)
+    expect(host.url()).toBe(url)
+  } finally {
+    await Promise.all(pages.map((page) => page.close()))
+  }
+})
