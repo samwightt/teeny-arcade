@@ -312,3 +312,11 @@ p[role='alert'] {
 .nerts-votes {
   margin-top: 16px;
 }
+
+.bs-hand {
+  margin-bottom: 12px;
+}
+
+.bs-hand button[aria-pressed='true'] {
+  background: #793b26;
+}

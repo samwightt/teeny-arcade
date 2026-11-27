@@ -15,6 +15,8 @@ import type { HoldemHand } from './games/holdem/hand'
 
 import type { NertsHand } from './games/nerts/hand'
 
+import type { BsHand } from './games/bs/hand'
+
 type Member = { name: string; key: string }
 
 export type RoomState = {
@@ -28,6 +30,7 @@ export type RoomState = {
   mahjong?: MahjongHand
   holdem?: HoldemHand
   nerts?: NertsHand
+  bs?: BsHand
   revision?: number
   note?: string
 }
@@ -49,5 +52,6 @@ export function roomPhase(state: RoomState): Snapshot['phase'] {
   if (state.mahjong) return state.mahjong.result ? 'finished' : 'playing'
   if (state.holdem) return state.holdem.result ? 'finished' : 'playing'
   if (state.nerts) return state.nerts.result ? 'finished' : 'playing'
+  if (state.bs) return state.bs.winner === undefined ? 'playing' : 'finished'
   return 'lobby'
 }

@@ -800,3 +800,71 @@ test('four simultaneous Nerts players move cards, score a full hand, and replay'
     await Promise.all(pages.map((page) => page.close()))
   }
 })
+
+test('four BS seats challenge a bluff, resolve a final play, and replay', async () => {
+  const { pages, states, synced } = await monitoredTable()
+  const host = pages[0]
+  let revision = 2
+  const lay = async (seat: number, cards: number[]) => {
+    const page = pages[seat]
+    for (const card of cards)
+      await page.locator(`button[data-bs-card="${card}"]`).click()
+    await page.getByRole('button', { name: /^Declare / }).click()
+    await synced(++revision)
+  }
+  const pass = async (seats: number[]) => {
+    await Promise.all(
+      seats.map((seat) =>
+        pages[seat].getByRole('button', { name: 'Pass', exact: true }).click(),
+      ),
+    )
+    await synced((revision += seats.length))
+  }
+  try {
+    await create(host)
+    const url = host.url()
+    await host.getByLabel('Game', { exact: true }).selectOption('bs')
+    for (let i = 1; i < 4; i++) await join(pages[i], url, 'Player ' + i)
+    await host.getByRole('button', { name: 'Start round' }).click()
+    await synced(revision)
+    expect(new Set(states.flatMap((state) => state.bs!.hand)).size).toBe(52)
+    const bluff = states[0].bs!.hand.find((card) => card % 13 !== 12)!
+    await lay(0, [bluff])
+    expect(states[2].bs!.play).not.toHaveProperty('cards')
+    expect(states[2].bs!.pileCount).toBe(1)
+    const before = states[2]
+    await pages[2].reload()
+    await pages[2].getByRole('button', { name: 'Challenge' }).waitFor()
+    expect(states[2]).toEqual(before)
+    await pages[2].getByRole('button', { name: 'Challenge' }).click()
+    await synced(++revision)
+    expect(states[2].bs!.reveal).toMatchObject({
+      cards: [bluff],
+      truthful: false,
+      pickup: 0,
+    })
+    expect(states[0].bs!.hand).toContain(bluff)
+
+    for (let moves = 0; states[0].phase === 'playing'; moves++) {
+      expect(moves).toBeLessThan(16)
+      const seat = states[0].bs!.turn
+      const hand = states[seat].bs!.hand
+      await lay(seat, hand.slice(0, 4))
+      const others = [0, 1, 2, 3].filter((index) => index !== seat)
+      if (hand.length <= 4) {
+        await pass(others.slice(0, 2))
+        expect(states[0].phase).toBe('playing')
+        expect(states[0].bs!.winner).toBeUndefined()
+        await pass(others.slice(2))
+        await pages[3].getByText(/wins\./).waitFor()
+        expect(states[0].bs!.winner).toBe(seat)
+      } else await pass(others)
+    }
+    await host.getByRole('button', { name: 'Start round' }).click()
+    await synced(++revision)
+    expect(states[0].bs!.counts).toEqual([13, 13, 13, 13])
+    expect(host.url()).toBe(url)
+  } finally {
+    await Promise.all(pages.map((page) => page.close()))
+  }
+})

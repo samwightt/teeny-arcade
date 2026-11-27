@@ -144,3 +144,15 @@ One new Vitest test ran at a time. The first rendered two independent React subs
 | React result | No Nerts call button | Empty pile unlocks the call, points and winner show |
 | React blocked hand | No vote controls | Table displays vote counts and sends the selected vote |
 | Worker and browser play | Lobby lacked Nerts | Four browsers act simultaneously, score a completed hand, recover their layout, and replay |
+
+## BS
+
+| Behavior | Observed red | Observed green |
+|---|---|---|
+| Private deal and declaration | No hand module | Four hands, no private played cards revealed |
+| Opponent passes | No response action | Three separate passes advance the rank and seat |
+| Challenge | Challenge was rejected | Latest play is shown and the correct seat takes the pile |
+| Final declaration | Empty hand never won | Only resolved pass or truthful challenge lets the last play win |
+| React declaration | No component | Active seat selects up to four and sends the fixed-rank play |
+| React challenge | No challenge button | Eligible seat can challenge and see the result |
+| Worker and browser play | Lobby lacked BS | Four browsers challenge, restore a private hand, reach a final pass, and replay |

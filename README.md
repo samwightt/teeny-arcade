@@ -183,3 +183,22 @@ someone reaches 100. The highest total at that point wins, with ties
 shared. The next deal after a match win starts fresh totals.
 
 [Bicycle’s Nerts rules](https://bicyclecards.com/how-to-play/nerts)
+
+### BS
+
+Four players start with 13 private cards each. The host goes first.
+Play one to four cards face down and declare the rank shown for the
+turn. The rank order runs from aces to kings and then starts over.
+Any cards in your hand can be used for the declaration.
+
+Each opponent can pass or challenge. A challenge reveals only the
+cards in the latest play. If any card differs from the declared rank,
+the declarer takes the entire pile. If all match, the challenger takes
+it. The first challenge accepted by the server resolves the play.
+If all three opponents pass, the cards stay in the pile. Play moves
+to the next seat and rank after either outcome.
+
+An empty hand wins once its final declaration survives the response
+window. If a challenge catches a bluff on that play, the game continues.
+
+[Bicycle’s I Doubt It rules](https://bicyclecards.com/how-to-play/i-doubt-it)

@@ -1,19 +1,11 @@
 import React, { useState } from 'react'
 import type { NertsMove, NertsView } from '../../../shared/games/nerts'
-import { cardLabel } from '../card-label'
+import { cardLabel, cardText } from '../card-label'
 
 type Props = {
   view: NertsView
   names: string[]
   send: (move: NertsMove) => void
-}
-
-function cardText(card: number) {
-  const face = card % 13
-  return (
-    (face < 9 ? face + 2 : ['J', 'Q', 'K', 'A'][face - 9]) +
-    ['♣', '♦', '♥', '♠'][Math.floor((card % 52) / 13)]
-  )
 }
 
 export function NertsRound({ view, names, send }: Props) {

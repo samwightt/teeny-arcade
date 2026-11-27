@@ -1,3 +1,4 @@
+import type { BsAction, BsView } from './games/bs'
 import type { NertsMove, NertsView } from './games/nerts'
 import type { HoldemMove, HoldemView } from './games/holdem'
 import type { MahjongAction, MahjongView } from './games/mahjong'
@@ -9,6 +10,7 @@ export const gameOptions = {
   hearts: { label: 'Hearts', min: 4, max: 4 },
   'pip-rally': { label: 'Pip Rally', min: 2, max: 4 },
   spades: { label: 'Spades', min: 4, max: 4 },
+  bs: { label: 'BS', min: 4, max: 4 },
   nerts: { label: 'Nerts', min: 4, max: 4 },
   holdem: { label: 'Texas Hold’em', min: 4, max: 4 },
   mahjong: { label: 'Hong Kong Mahjong', min: 4, max: 4 },
@@ -26,6 +28,7 @@ export function canStart(gameId: GameId, seats: number) {
 }
 
 export type RoomAction =
+  | BsAction
   | MahjongAction
   | { type: 'select'; gameId: GameId }
   | { type: 'start' }
@@ -58,6 +61,7 @@ export type Snapshot = {
   mahjong?: MahjongView
   holdem?: HoldemView
   nerts?: NertsView
+  bs?: BsView
   stock: number
   hand: number[]
   counts: number[]
