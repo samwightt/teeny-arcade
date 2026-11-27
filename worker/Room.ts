@@ -17,6 +17,7 @@ import {
   spadesFinished,
   spadesScore,
 } from './games/spades/rules'
+import { deal as dealPip, roll, score, pipView } from './games/pip-rally/rules'
 import { json } from './json'
 import { readRoomState, roomPhase, type RoomState } from './room-state'
 
@@ -85,7 +86,7 @@ export class Room extends Server<Env> {
   sendView(conn: Connection<number>, state: RoomState) {
     const g = state.game,
       seat = conn.state!
-    const { hearts, spades } = state
+    const { hearts, spades, pip } = state
     conn.send(
       JSON.stringify({
         seat,
@@ -94,7 +95,13 @@ export class Room extends Server<Env> {
         gameId: state.gameId ?? null,
         phase: roomPhase(state),
         revision: state.revision ?? 0,
-        turn: spades?.turn ?? hearts?.turn ?? state.four?.turn ?? g?.turn ?? 0,
+        turn:
+          pip?.turn ??
+          spades?.turn ??
+          hearts?.turn ??
+          state.four?.turn ??
+          g?.turn ??
+          0,
         four: state.four && {
           board: state.four.board,
           result: state.four.result,
@@ -117,6 +124,7 @@ export class Room extends Server<Env> {
           lastTrick: spades.lastTrick,
           scores: spadesFinished(spades) ? spadesScore(spades) : undefined,
         },
+        pip: pip && pipView(pip),
         stock: g?.pond.length ?? 0,
         hand: g?.seats[seat].hand ?? [],
         counts: g?.seats.map((s) => s.hand.length) ?? [],
@@ -157,6 +165,10 @@ export class Room extends Server<Env> {
         bid(s.spades, conn.state, m.value)
       } else if (m.type === 'play' && s.spades) {
         playSpade(s.spades, conn.state, m.card)
+      } else if (m.type === 'roll' && s.pip) {
+        roll(s.pip, conn.state, m.hold)
+      } else if (m.type === 'score' && s.pip) {
+        score(s.pip, conn.state, m.category)
       } else if (conn.state !== 0 || roomPhase(s) === 'playing') {
         throw Error('Action unavailable.')
       } else if (m.type === 'select' && isGameId(m.gameId)) {
@@ -165,6 +177,7 @@ export class Room extends Server<Env> {
           s.four = undefined
           s.hearts = undefined
           s.spades = undefined
+          s.pip = undefined
           s.note = undefined
         }
         s.gameId = m.gameId
@@ -182,6 +195,9 @@ export class Room extends Server<Env> {
             break
           case 'spades':
             s.spades = dealSpades()
+            break
+          case 'pip-rally':
+            s.pip = dealPip(s.members.length)
             break
           case 'fish':
             s.game = deal(s.members.length)

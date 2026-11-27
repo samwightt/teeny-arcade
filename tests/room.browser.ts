@@ -301,9 +301,9 @@ test('two independent seats finish Four in a Row, reconnect, and replay', async 
   }
 })
 
-async function trickTable() {
+async function monitoredTable(count = 4) {
   const pages = await Promise.all(
-    Array.from({ length: 4 }, () => browser.newPage()),
+    Array.from({ length: count }, () => browser.newPage()),
   )
   const states: import('../shared/room-protocol').Snapshot[] = []
   for (const [seat, page] of pages.entries()) {
@@ -326,7 +326,7 @@ async function trickTable() {
 }
 
 test('four private Hearts seats pass, finish, and replay after reload', async () => {
-  const { pages, states, synced } = await trickTable()
+  const { pages, states, synced } = await monitoredTable()
   const host = pages[0]
   try {
     await create(host)
@@ -380,7 +380,7 @@ test('four private Hearts seats pass, finish, and replay after reload', async ()
 })
 
 test('four independent Spades seats bid, finish, reconnect, and replay', async () => {
-  const { pages, states, synced } = await trickTable()
+  const { pages, states, synced } = await monitoredTable()
   const host = pages[0]
   try {
     await create(host)
@@ -420,6 +420,80 @@ test('four independent Spades seats bid, finish, reconnect, and replay', async (
       states.every((state) => state.spades?.bids.every((bid) => bid === null)),
     ).toBe(true)
     await host.getByText('Your bid.').waitFor()
+    expect(host.url()).toBe(url)
+  } finally {
+    await Promise.all(pages.map((page) => page.close()))
+  }
+})
+
+test('Pip Rally plays a complete two-browser game, restores a roll, and replays', async () => {
+  const { pages, states, synced } = await monitoredTable(2)
+  const [host, guest] = pages
+  let revision = 2
+  try {
+    await create(host)
+    const url = host.url()
+    await host.getByLabel('Game', { exact: true }).selectOption('pip-rally')
+    expect(
+      await host.getByRole('button', { name: 'Start round' }).isDisabled(),
+    ).toBe(true)
+    await join(guest, url, 'Jo')
+    await host.getByRole('button', { name: 'Start round' }).click()
+    await synced(revision)
+    expect(
+      await guest
+        .getByRole('button', { name: 'Roll dice', exact: true })
+        .isDisabled(),
+    ).toBe(true)
+
+    for (let turn = 0; turn < 26; turn++) {
+      const seat = turn % 2
+      const page = pages[seat]
+      await page.getByRole('button', { name: 'Roll dice', exact: true }).click()
+      await synced(++revision)
+      if (turn === 0) {
+        const face = states[0].pip!.dice[0]
+        const die = host.getByRole('button', { name: 'Die 1, showing ' + face })
+        await die.click()
+        await host.getByRole('button', { name: 'Roll unheld dice' }).click()
+        await synced(++revision)
+        expect(states[0].pip!.dice[0]).toBe(face)
+        await host.getByRole('button', { name: 'Roll unheld dice' }).click()
+        await synced(++revision)
+        expect(states[1].pip!.dice[0]).toBe(face)
+        const before = states[0]
+        await host.reload()
+        await host.getByText('Your turn. 3 of 3 rolls used.').waitFor()
+        expect(states[0]).toEqual(before)
+        expect(
+          await host
+            .getByRole('button', { name: 'Roll unheld dice' })
+            .isDisabled(),
+        ).toBe(true)
+      }
+      const choice = page
+        .getByRole('button', { name: /^Score .+ for \d+ points$/ })
+        .first()
+      await choice.click()
+      await synced(++revision)
+    }
+
+    expect(states[0].phase).toBe('finished')
+    expect(states[1].pip).toEqual(states[0].pip)
+    for (const card of states[0].pip!.cards) {
+      expect(Object.keys(card.scores)).toHaveLength(13)
+      expect(card.total).toBe(
+        Object.values(card.scores).reduce((sum, points) => sum + points, 0) +
+          card.upperBonus +
+          card.repeatBonus,
+      )
+    }
+    await guest.getByText(/(?:wins|tie) with \d+ points\./).waitFor()
+    await host.getByRole('button', { name: 'Start round' }).click()
+    await synced(++revision)
+    expect(states[0].pip!.cards.every((card) => card.total === 0)).toBe(true)
+    expect(states[0].pip!.dice).toEqual([])
+    await host.getByRole('button', { name: 'Roll dice', exact: true }).waitFor()
     expect(host.url()).toBe(url)
   } finally {
     await Promise.all(pages.map((page) => page.close()))

@@ -7,6 +7,8 @@ import type { HeartsGame } from './games/hearts/rules'
 
 import { spadesFinished, type SpadesGame } from './games/spades/rules'
 
+import { pipFinished, type PipGame } from './games/pip-rally/rules'
+
 type Member = { name: string; key: string }
 
 export type RoomState = {
@@ -16,6 +18,7 @@ export type RoomState = {
   four?: FourGame
   hearts?: HeartsGame
   spades?: SpadesGame
+  pip?: PipGame
   revision?: number
   note?: string
 }
@@ -33,5 +36,6 @@ export function roomPhase(state: RoomState): Snapshot['phase'] {
   if (state.four) return state.four.result ? 'finished' : 'playing'
   if (state.hearts) return state.hearts.tricks === 13 ? 'finished' : 'playing'
   if (state.spades) return spadesFinished(state.spades) ? 'finished' : 'playing'
+  if (state.pip) return pipFinished(state.pip) ? 'finished' : 'playing'
   return 'lobby'
 }

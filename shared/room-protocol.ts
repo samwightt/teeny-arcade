@@ -1,7 +1,10 @@
+import type { Category, PipView } from './games/pip-rally'
+
 export const gameOptions = {
   fish: { label: 'Go Fish', min: 2, max: 4 },
   four: { label: 'Four in a Row', min: 2, max: 2 },
   hearts: { label: 'Hearts', min: 4, max: 4 },
+  'pip-rally': { label: 'Pip Rally', min: 2, max: 4 },
   spades: { label: 'Spades', min: 4, max: 4 },
 } as const
 
@@ -19,6 +22,8 @@ export function canStart(gameId: GameId, seats: number) {
 export type RoomAction =
   | { type: 'select'; gameId: GameId }
   | { type: 'start' }
+  | { type: 'roll'; hold: number[] }
+  | { type: 'score'; category: Category }
   | { type: 'drop'; column: number }
   | { type: 'pass'; cards: number[] }
   | { type: 'play'; card: number }
@@ -40,6 +45,7 @@ export type Snapshot = {
   four?: { board: (number | null)[][]; result?: { winner: number | null } }
   hearts?: HeartsView
   spades?: SpadesView
+  pip?: PipView
   stock: number
   hand: number[]
   counts: number[]

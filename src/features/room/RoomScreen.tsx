@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { FourRound } from '../../games/four/FourRound'
 import { HeartsRound } from '../../games/hearts/HeartsRound'
 import { SpadesRound } from '../../games/spades/SpadesRound'
+import { PipRound } from '../../games/pip-rally/PipRound'
 import { GoFishRound } from '../../games/go-fish/GoFishRound'
 import { Lobby } from './Lobby'
 import { RoomEntry } from './RoomEntry'
@@ -40,6 +41,18 @@ export function RoomScreen({ id }: { id: string }) {
           {i === 0 ? ' · Host' : ''}
         </p>
       ))}
+      {view?.pip && (
+        <PipRound
+          key={view.phase + view.turn}
+          view={view.pip}
+          names={view.names}
+          seat={view.seat}
+          turn={view.turn}
+          finished={view.phase === 'finished'}
+          roll={(hold) => send({ type: 'roll', hold })}
+          score={(category) => send({ type: 'score', category })}
+        />
+      )}
       {view?.spades && (
         <SpadesRound
           key={view.spades.bids.includes(null) ? 'bid' : 'play'}

@@ -81,3 +81,21 @@ earns 100 points if the bidder takes zero tricks or loses 100 otherwise.
 Tricks taken by a nil bidder do not count toward the partnership contract.
 Bags do not carry between deals. The higher-scoring team wins, with ties
 shared.
+
+### Pip Rally
+
+Two to four players each fill a 13-category scorecard. The host goes first.
+On your turn, roll five dice. Select any dice you want to keep, then roll
+the rest. You may score after any roll, with at most three rolls per turn.
+Choose one empty category, even if it earns zero. The highest total wins.
+Players with the same highest total share the win.
+
+- Ones through sixes add up dice showing that face. A face subtotal of 63
+  or more adds 35 points.
+- Three or four of a kind scores the sum of all five dice when at least
+  that many match. A full house scores 25 for exactly a trio and a pair.
+- Runs of four or five consecutive faces earn 30 or 40, respectively.
+- Five matching dice earn 50 in the Five of a kind category. If you already
+  scored 50 there, any later turn scored with five matching dice adds 100
+  bonus points. The chosen category still uses its usual scoring rule.
+- Open total adds all five dice.

@@ -77,3 +77,15 @@ One new Vitest test ran at a time. The first rendered two independent React subs
 | Worker and browser play | Selection never enabled Start round | Four independent seats bid, finish, recover a private hand, and replay |
 | Oversized lobby | Two-seat option had no seat limit label | Three-seat lobby explains the two-seat limit and disables the option |
 | Home entry | Home copy advertised only Go Fish | Real home route introduces game selection |
+
+## Pip Rally
+
+| Behavior | Observed red | Observed green |
+|---|---|---|
+| Active-seat rolls and holds | No rules module | Five dice, held positions survive, and fourth rolls are rejected |
+| Category scoring | No score-preview function | Set, run, face, and open scores match known dice |
+| Score locking and completion | No score function | Categories including zero lock, turns rotate, and full cards end play |
+| Bonuses and totals | No totals function | Repeat bonus and the 63-point face threshold update totals |
+| React roll controls | No round component | Only the active seat can select and reroll |
+| React scorecard | No score button | Open category shows its preview, occupied category stays locked, winner shows |
+| Worker and browser play | Lobby had no Pip Rally option | Two browsers score all 13 categories, recover dice after reload, and replay |

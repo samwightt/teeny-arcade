@@ -170,3 +170,56 @@ p[role='alert'] {
 
 .four-cell[data-seat="0"] { color: #8b292b; }
 .four-cell[data-seat="1"] { color: #135f66; }
+
+.pip-dice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block: 12px;
+}
+
+.pip-dice button {
+  min-width: 44px;
+  padding: 0 4px;
+  background: #fffdf4;
+  color: #183c36;
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.pip-dice button[aria-pressed='true'] {
+  background: #17594d;
+  color: #fffdf4;
+}
+
+.pip-scores {
+  overflow-x: auto;
+  margin-top: 20px;
+}
+
+.pip-scores table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: center;
+}
+
+.pip-scores caption,
+.pip-scores th[scope='row'] {
+  text-align: left;
+}
+
+.pip-scores caption,
+.pip-scores tfoot {
+  font-weight: bold;
+}
+
+.pip-scores th,
+.pip-scores td {
+  padding: 4px 8px;
+  border-bottom: 1px solid #bac9ac;
+}
+
+.pip-scores button {
+  white-space: nowrap;
+  padding-inline: 8px;
+}
