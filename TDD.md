@@ -23,3 +23,14 @@ The initial prototype was moved out of the checkout before rebuilding. Each row 
 | Invite-only observer | Control attempt returned generic rejection | Explicit join-first response, no private data |
 
 The six rules cycles initially ran with Node's test runner before the Vitest clarification arrived. The same tests now run under Vitest. All browser cycles above used Vitest, Playwright Chromium and Cloudflare's Vite plugin running workerd; the component test used React Testing Library.
+
+## Room-scoped Zustand store
+
+One new Vitest test ran at a time. The first rendered two independent React subscribers with React Testing Library.
+
+| Behavior | Observed red | Observed green |
+|---|---|---|
+| Private snapshots reach only their room | Store factory unimplemented | 1/1 |
+| Disconnect keeps the last hand and affects only its room | Connected flag was undefined | 2/2 |
+| Room errors clear on the next snapshot | Missing reportError action | 3/3 |
+| A reconnect that requires joining releases the old hand | Missing requireJoin action | 4/4 |

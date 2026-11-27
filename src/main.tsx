@@ -13,7 +13,8 @@ import {
 import { Round, face } from './Round'
 import { Lobby } from './Lobby'
 import PartySocket from 'partysocket'
-import type { Snapshot } from '../worker'
+import { useStore } from 'zustand'
+import { createRoomStore } from './room-store'
 function Entry({ id, onJoin }: { id?: string; onJoin?: () => void } = {}) {
   const [name, setName] = useState(''),
     [error, setError] = useState('')
@@ -60,12 +61,12 @@ function Entry({ id, onJoin }: { id?: string; onJoin?: () => void } = {}) {
   )
 }
 function RoomScreen({ id }: { id: string }) {
-  const [view, setView] = useState<Snapshot>(),
-    [joining, setJoining] = useState(false),
-    [version, reconnect] = useState(0),
-    [error, setError] = useState('')
-  const [copied, setCopied] = useState(false),
-    [connected, setConnected] = useState(false)
+  const [roomStore] = useState(createRoomStore)
+  const { view, connected, error, receive, disconnect, reportError } =
+    useStore(roomStore)
+  const [joining, setJoining] = useState(false)
+  const [version, reconnect] = useState(0)
+  const [copied, setCopied] = useState(false)
   const channel = useRef<PartySocket | null>(null)
   useEffect(() => {
     const socket = new PartySocket({
@@ -75,17 +76,17 @@ function RoomScreen({ id }: { id: string }) {
     })
     channel.current = socket
     socket.onmessage = (e) => {
-      setConnected(true)
-      setError('')
       const msg = JSON.parse(e.data)
-      if (msg.join) setJoining(true)
-      else if (msg.error) setError(msg.error)
-      else setView(msg)
+      if (msg.join) {
+        roomStore.getState().requireJoin()
+        setJoining(true)
+      } else if (msg.error) reportError(msg.error)
+      else receive(msg)
     }
-    socket.onclose = () => setConnected(false)
+    socket.onclose = disconnect
     const offline = () => {
       socket.close()
-      setConnected(false)
+      disconnect()
     }
     const online = () => socket.reconnect()
     window.addEventListener('offline', offline)
@@ -93,9 +94,11 @@ function RoomScreen({ id }: { id: string }) {
     return () => {
       window.removeEventListener('offline', offline)
       window.removeEventListener('online', online)
+      socket.onclose = null
+      socket.onmessage = null
       socket.close()
     }
-  }, [id, version])
+  }, [id, version, roomStore, receive, disconnect, reportError])
   if (view && !connected) return <p role="status">Reconnecting…</p>
   if (error && !view) return <p role="alert">{error}</p>
   if (joining)
@@ -120,7 +123,7 @@ function RoomScreen({ id }: { id: string }) {
               )
               setCopied(true)
             } catch {
-              setError('Copy the room address from your browser.')
+              reportError('Copy the room address from your browser.')
             }
           }}
         >
