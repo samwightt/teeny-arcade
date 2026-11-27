@@ -7,14 +7,14 @@ Shipped on main
 - Partnership Spades
 - Pip Rally (five-dice roll and score)
 - Hong Kong Old Style Mahjong (fixed zero-fan minimum)
+- No-limit Texas Hold’em with free play chips
 
 Remaining, in order
-1. No-limit Texas Hold’em with free play chips (in progress)
-2. Traditional multiplayer Nerts
-3. BS (Bullshit / Cheat)
-4. Spymaster
-5. Four-player partnership Euchre
-6. Contract Bridge
+1. Traditional multiplayer Nerts
+2. BS (Bullshit / Cheat)
+3. Spymaster
+4. Four-player partnership Euchre
+5. Contract Bridge
 
 Spymaster rules, in Sam’s words
 

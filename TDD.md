@@ -114,3 +114,17 @@ One new Vitest test ran at a time. The first rendered two independent React subs
 | React settlement | Continued showing the turn | Winner, public tiles, fan, and points shown |
 | Worker and browser play | Lobby lacked Mahjong | Four independent browsers complete a hand, recover a rack after reload, and replay |
 | Immediate post-claim discard | Claimed sequence could be shifted | Only tiles outside the just-claimed set and its swap are playable |
+
+## Texas Hold’em
+
+| Behavior | Observed red | Observed green |
+|---|---|---|
+| Best five-card ranking | No rank module | Correct ace-low, straight-flush, full-house and kicker comparison |
+| Side and split pots | No pot module | Contributions cap eligibility, ties split, and odd chips follow seat order |
+| Blinds and private deal | No hand module | Four seats post blinds and receive only their own cards |
+| Betting streets and showdown | No action function | Legal betting advances streets and folded cards stay concealed |
+| Short all-in and side pots | Short raise was rejected | A short all-in does not reopen raising and all-in contributions settle separately |
+| Replay | No replay function | Stacks carry into the next deal and the button skips empty seats |
+| React betting | No round component | Only the active seat can call or raise |
+| React showdown | No showdown display | Pot awards and live cards are visible, folded cards stay hidden |
+| Worker and browser play | Lobby lacked Hold’em | Four browsers finish, replay, and settle an all-in side pot |

@@ -11,6 +11,8 @@ import { pipFinished, type PipGame } from './games/pip-rally/rules'
 
 import type { MahjongHand } from './games/mahjong/hand'
 
+import type { HoldemHand } from './games/holdem/hand'
+
 type Member = { name: string; key: string }
 
 export type RoomState = {
@@ -22,6 +24,7 @@ export type RoomState = {
   spades?: SpadesGame
   pip?: PipGame
   mahjong?: MahjongHand
+  holdem?: HoldemHand
   revision?: number
   note?: string
 }
@@ -41,5 +44,6 @@ export function roomPhase(state: RoomState): Snapshot['phase'] {
   if (state.spades) return spadesFinished(state.spades) ? 'finished' : 'playing'
   if (state.pip) return pipFinished(state.pip) ? 'finished' : 'playing'
   if (state.mahjong) return state.mahjong.result ? 'finished' : 'playing'
+  if (state.holdem) return state.holdem.result ? 'finished' : 'playing'
   return 'lobby'
 }

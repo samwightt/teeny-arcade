@@ -137,3 +137,26 @@ procedures nor tournament penalties. Claim response order uses seats
 instead of adjudicating near-simultaneous spoken calls.
 
 [Hong Kong Mahjong Association rules](https://www.hkmahjong.org/rules?lang=en)
+
+### Texas Hold’em
+
+Four seats play no-limit Hold’em with free table chips. Each starts
+with 100 chips, and the blinds are 1 and 2. The two hole cards are private
+until showdown. The highest five-card hand made from any combination of
+hole cards and the five shared cards wins, or the last player left after
+everyone else folds wins without showing their cards.
+
+The bet field is the total you are putting in on the current street.
+A full raise must match the previous full bet or raise increment.
+An all-in can be smaller. An already-acted seat can raise again only
+after facing at least one full increment, including cumulative short
+all-ins. Each side pot is awarded separately. Equal hands split the
+pot, with odd chips going clockwise from the dealer button. Uncalled
+chips return to the bettor.
+
+Replay keeps the stacks and moves the button clockwise past empty
+seats. A seat with zero chips sits out until fewer than two funded
+seats remain, at which point the next hand starts with fresh play
+stacks. The game uses no antes or escalating blinds.
+
+[Poker Tournament Directors Association rules](https://www.pokertda.com/view-poker-tda-rules/)

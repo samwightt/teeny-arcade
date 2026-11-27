@@ -26,6 +26,7 @@ import {
   mahjongView,
   win,
 } from './games/mahjong/hand'
+import { act as holdemAct, holdemView, replayHoldem } from './games/holdem/hand'
 import { json } from './json'
 import { readRoomState, roomPhase, type RoomState } from './room-state'
 
@@ -94,7 +95,7 @@ export class Room extends Server<Env> {
   sendView(conn: Connection<number>, state: RoomState) {
     const g = state.game,
       seat = conn.state!
-    const { hearts, spades, pip, mahjong } = state
+    const { hearts, spades, pip, mahjong, holdem } = state
     conn.send(
       JSON.stringify({
         seat,
@@ -104,6 +105,7 @@ export class Room extends Server<Env> {
         phase: roomPhase(state),
         revision: state.revision ?? 0,
         turn:
+          holdem?.turn ??
           mahjong?.turn ??
           pip?.turn ??
           spades?.turn ??
@@ -135,6 +137,7 @@ export class Room extends Server<Env> {
         },
         pip: pip && pipView(pip),
         mahjong: mahjong && mahjongView(mahjong, seat),
+        holdem: holdem && holdemView(holdem, seat),
         stock: g?.pond.length ?? 0,
         hand: g?.seats[seat].hand ?? [],
         counts: g?.seats.map((s) => s.hand.length) ?? [],
@@ -193,6 +196,8 @@ export class Room extends Server<Env> {
         kong(s.mahjong, conn.state, m.tile)
       } else if (m.type === 'mahjong-win' && s.mahjong) {
         win(s.mahjong, conn.state)
+      } else if (m.type === 'holdem-act' && s.holdem) {
+        holdemAct(s.holdem, conn.state, m.move)
       } else if (conn.state !== 0 || roomPhase(s) === 'playing') {
         throw Error('Action unavailable.')
       } else if (m.type === 'select' && isGameId(m.gameId)) {
@@ -203,6 +208,7 @@ export class Room extends Server<Env> {
           s.spades = undefined
           s.pip = undefined
           s.mahjong = undefined
+          s.holdem = undefined
           s.note = undefined
         }
         s.gameId = m.gameId
@@ -226,6 +232,9 @@ export class Room extends Server<Env> {
             break
           case 'mahjong':
             s.mahjong = dealMahjong(s.mahjong)
+            break
+          case 'holdem':
+            s.holdem = replayHoldem(s.holdem)
             break
           case 'fish':
             s.game = deal(s.members.length)

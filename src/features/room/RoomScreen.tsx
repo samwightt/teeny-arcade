@@ -4,6 +4,7 @@ import { HeartsRound } from '../../games/hearts/HeartsRound'
 import { SpadesRound } from '../../games/spades/SpadesRound'
 import { PipRound } from '../../games/pip-rally/PipRound'
 import { MahjongRound } from '../../games/mahjong/MahjongRound'
+import { HoldemRound } from '../../games/holdem/HoldemRound'
 import { GoFishRound } from '../../games/go-fish/GoFishRound'
 import { Lobby } from './Lobby'
 import { RoomEntry } from './RoomEntry'
@@ -42,6 +43,13 @@ export function RoomScreen({ id }: { id: string }) {
           {i === 0 ? ' · Host' : ''}
         </p>
       ))}
+      {view?.holdem && (
+        <HoldemRound
+          view={view.holdem}
+          names={view.names}
+          send={(move) => send({ type: 'holdem-act', move })}
+        />
+      )}
       {view?.mahjong && (
         <MahjongRound
           view={view.mahjong}

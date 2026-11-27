@@ -320,6 +320,7 @@ async function monitoredTable(count = 4) {
     expect
       .poll(() => pages.every((_, i) => states[i]?.revision === revision), {
         interval: 10,
+        timeout: 5000,
       })
       .toBe(true)
   return { pages, states, synced }
@@ -588,6 +589,75 @@ test('four Mahjong seats play a full hand with private racks, reconnect, and rep
     await synced(++revision)
     expect(states[0].mahjong!.remaining).toBe(83)
     expect(states[0].mahjong!.totals).toEqual(totals)
+    expect(host.url()).toBe(url)
+  } finally {
+    await Promise.all(pages.map((page) => page.close()))
+  }
+})
+
+test('four Hold’em players keep private cards, replay, and run out all-in side pots', async () => {
+  const { pages, states, synced } = await monitoredTable()
+  const host = pages[0]
+  let revision = 2
+  try {
+    await create(host)
+    const url = host.url()
+    await host.getByLabel('Game', { exact: true }).selectOption('holdem')
+    for (let i = 1; i < 4; i++) await join(pages[i], url, 'Player ' + i)
+    await host.getByRole('button', { name: 'Start round' }).click()
+    await synced(revision)
+    expect(new Set(states.flatMap((state) => state.holdem!.hole)).size).toBe(8)
+    for (const state of states) {
+      expect(state.holdem!.hole).toHaveLength(2)
+      expect(
+        state.holdem!.players.every((player) => !Object.hasOwn(player, 'hole')),
+      ).toBe(true)
+    }
+    const before = states[3]
+    await pages[3].reload()
+    await pages[3].getByRole('button', { name: 'Call 2' }).waitFor()
+    expect(states[3]).toEqual(before)
+
+    for (const seat of [3, 0, 1]) {
+      await pages[seat]
+        .getByRole('button', { name: 'Fold', exact: true })
+        .click()
+      await synced(++revision)
+    }
+    expect(states[0].holdem!.result?.revealed).toEqual([null, null, null, null])
+    expect(states[0].holdem!.players.map((player) => player.stack)).toEqual([
+      100, 99, 101, 100,
+    ])
+    await host.getByRole('button', { name: 'Start round' }).click()
+    await synced(++revision)
+    expect(states[0].holdem!.button).toBe(1)
+
+    for (let action = 0; action < 4; action++) {
+      const seat = states[0].turn
+      const { actions } = states[seat].holdem!
+      if (actions!.raise) {
+        await pages[seat]
+          .getByLabel('Total bet this street')
+          .fill(String(actions!.raise.max))
+        await pages[seat]
+          .getByRole('button', { name: 'Raise', exact: true })
+          .click()
+      } else await pages[seat].getByRole('button', { name: /^Call / }).click()
+      await synced(++revision)
+    }
+    const { result, board, players } = states[0].holdem!
+    expect(states.every((state) => state.phase === 'finished')).toBe(true)
+    expect(board).toHaveLength(5)
+    expect(result!.pots.map((pot) => pot.chips)).toEqual([396, 3])
+    expect(result!.refunds).toEqual([{ seat: 2, chips: 1 }])
+    expect(players.reduce((sum, player) => sum + player.stack, 0)).toBe(400)
+    await pages[3].getByRole('heading', { name: 'Showdown' }).waitFor()
+    await pages[3].getByText(/Side pot 1 · 3 chips/).waitFor()
+    await host.getByRole('button', { name: 'Start round' }).click()
+    await synced(++revision)
+    const replay = states[0].holdem!
+    const funded = [2, 3, 0, 1].filter((seat) => players[seat].stack > 0)
+    expect(replay.button).toBe(funded.length < 2 ? 0 : funded[0])
     expect(host.url()).toBe(url)
   } finally {
     await Promise.all(pages.map((page) => page.close()))
