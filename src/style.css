@@ -281,3 +281,34 @@ p[role='alert'] {
   gap: 8px;
   margin-bottom: 8px;
 }
+
+.nerts-row,
+.nerts-work {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.nerts-work {
+  margin-top: 12px;
+}
+
+.nerts-work > div {
+  display: grid;
+  gap: 3px;
+}
+
+.nerts-row button,
+.nerts-work button {
+  padding-inline: 8px;
+}
+
+.nerts-row button[aria-pressed='true'],
+.nerts-work button[aria-pressed='true'] {
+  background: #793b26;
+}
+
+.nerts-votes {
+  margin-top: 16px;
+}

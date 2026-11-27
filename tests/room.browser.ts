@@ -663,3 +663,140 @@ test('four Hold’em players keep private cards, replay, and run out all-in side
     await Promise.all(pages.map((page) => page.close()))
   }
 })
+
+test('four simultaneous Nerts players move cards, score a full hand, and replay', async () => {
+  const { pages, states, synced } = await monitoredTable()
+  const host = pages[0]
+  let revision = 2
+  try {
+    await create(host)
+    const url = host.url()
+    await host.getByLabel('Game', { exact: true }).selectOption('nerts')
+    for (let i = 1; i < 4; i++) await join(pages[i], url, 'Player ' + i)
+    await host.getByRole('button', { name: 'Start round' }).click()
+    await synced(revision)
+    for (const [seat, state] of states.entries()) {
+      expect(Math.floor(state.nerts!.nertsTop! / 52)).toBe(seat)
+      expect(
+        state
+          .nerts!.work.flat()
+          .every((card) => Math.floor(card / 52) === seat),
+      ).toBe(true)
+      expect(state.nerts).not.toHaveProperty('stock')
+    }
+    await Promise.all(
+      pages.map((page) =>
+        page.getByRole('button', { name: 'Turn stock (35)' }).click(),
+      ),
+    )
+    await synced((revision += 4))
+    expect(states.map((state) => state.nerts!.sequence)).toEqual([1, 1, 1, 1])
+    expect(states.map((state) => state.nerts!.stockCount)).toEqual([
+      32, 32, 32, 32,
+    ])
+    const before = states[2]
+    await pages[2].reload()
+    await pages[2]
+      .getByRole('heading', { name: 'Nerts', exact: true })
+      .waitFor()
+    expect(states[2]).toEqual(before)
+
+    const foundationPoints = [0, 0, 0, 0]
+    let idle = 0
+    let rotated = false
+    for (let step = 0; states[0].phase === 'playing' && step < 240; step++) {
+      const caller = states.findIndex(
+        (state) => state.nerts!.nertsTop === undefined,
+      )
+      if (caller >= 0) {
+        await pages[caller].getByRole('button', { name: 'Call Nerts!' }).click()
+        await synced(++revision)
+        break
+      }
+      const choices = states
+        .flatMap((state, seat) => {
+          const view = state.nerts!
+          return view.options.flatMap(({ card, targets }) =>
+            targets.map((destination) => {
+              const toWork = destination.startsWith('work-')
+              const column = view.work.find((pile) => pile[0] === card)
+              const receiver = toWork
+                ? view.work[Number(destination.slice(5))]
+                : []
+              const weight = !toWork
+                ? card === view.nertsTop
+                  ? 12
+                  : 10
+                : card === view.nertsTop
+                  ? 8
+                  : column && receiver.length
+                    ? 4
+                    : 0
+              return { seat, card, destination, weight }
+            }),
+          )
+        })
+        .filter((choice) => choice.weight > 0)
+        .sort((a, b) => b.weight - a.weight)
+      if (choices.length) {
+        const { seat, card, destination } = choices[0]
+        await pages[seat].locator(`button[data-source="${card}"]`).click()
+        await pages[seat]
+          .locator(`button[data-target="${destination}"]`)
+          .click()
+        await synced(++revision)
+        if (destination.includes('foundation')) foundationPoints[seat]++
+        idle = 0
+        continue
+      }
+      if (++idle > 14) {
+        const name = rotated ? /^Score blocked hand/ : /^Rotate stock/
+        await Promise.all(
+          pages.map((page) => page.getByRole('button', { name }).click()),
+        )
+        await synced((revision += 4))
+        if (rotated) break
+        rotated = true
+        idle = 0
+        continue
+      }
+      const available = states.flatMap((state, seat) =>
+        state.nerts!.stockCount || state.nerts!.wasteTop !== undefined
+          ? [seat]
+          : [],
+      )
+      await Promise.all(
+        available.map((seat) =>
+          pages[seat]
+            .getByRole('button', { name: /Turn stock|Recycle waste/ })
+            .click(),
+        ),
+      )
+      if (available.length) await synced((revision += available.length))
+    }
+    expect(states[0].phase).toBe('finished')
+    expect(
+      foundationPoints.reduce((sum, count) => sum + count, 0),
+    ).toBeGreaterThan(0)
+    const view = states[0].nerts!
+    expect(view.result!.scores).toEqual(
+      foundationPoints.map(
+        (count, seat) => count - 2 * view.players[seat].remaining,
+      ),
+    )
+    await pages[3].getByRole('status').waitFor()
+    console.info(
+      'Nerts browser result:',
+      view.result!.caller === null ? 'blocked hand' : 'Nerts called',
+    )
+    await host.getByRole('button', { name: 'Start round' }).click()
+    await synced(++revision)
+    expect(states[0].nerts!.round).not.toBe(view.round)
+    expect(states[0].nerts!.players).toEqual(
+      view.players.map((player) => ({ remaining: 13, total: player.total })),
+    )
+    expect(host.url()).toBe(url)
+  } finally {
+    await Promise.all(pages.map((page) => page.close()))
+  }
+})

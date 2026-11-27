@@ -160,3 +160,26 @@ seats remain, at which point the next hand starts with fresh play
 stacks. The game uses no antes or escalating blinds.
 
 [Poker Tournament Directors Association rules](https://www.pokertda.com/view-poker-tda-rules/)
+
+### Nerts
+
+Four players race at the same time with a separate 52-card deck each.
+Each seat has a 13-card Nerts pile, four work piles, and a stock turned
+three cards at a time. The Nerts and waste piles expose only their top
+cards; all cards in your work piles are selectable. Select your card,
+then select a legal destination.
+
+Start a shared foundation with any ace and build in suit up to king.
+Build your own work piles downward in alternating colors. You can move
+a run between work piles, and an empty work pile accepts any eligible
+card or run. In the digital table, the first accepted foundation move
+takes the spot. A competing card stays in its original pile.
+
+Empty your Nerts pile to unlock the call that ends the hand. If all four
+agree they are stuck, they can rotate the stocks or score the blocked
+hand. Each card you put on a foundation earns one point. Each card
+remaining in your Nerts pile costs two. Totals carry across hands until
+someone reaches 100. The highest total at that point wins, with ties
+shared. The next deal after a match win starts fresh totals.
+
+[Bicycle’s Nerts rules](https://bicyclecards.com/how-to-play/nerts)

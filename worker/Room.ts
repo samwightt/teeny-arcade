@@ -27,6 +27,7 @@ import {
   win,
 } from './games/mahjong/hand'
 import { act as holdemAct, holdemView, replayHoldem } from './games/holdem/hand'
+import { actNerts, dealNerts, nertsView } from './games/nerts/hand'
 import { json } from './json'
 import { readRoomState, roomPhase, type RoomState } from './room-state'
 
@@ -95,7 +96,7 @@ export class Room extends Server<Env> {
   sendView(conn: Connection<number>, state: RoomState) {
     const g = state.game,
       seat = conn.state!
-    const { hearts, spades, pip, mahjong, holdem } = state
+    const { hearts, spades, pip, mahjong, holdem, nerts } = state
     conn.send(
       JSON.stringify({
         seat,
@@ -138,6 +139,7 @@ export class Room extends Server<Env> {
         pip: pip && pipView(pip),
         mahjong: mahjong && mahjongView(mahjong, seat),
         holdem: holdem && holdemView(holdem, seat),
+        nerts: nerts && nertsView(nerts, seat),
         stock: g?.pond.length ?? 0,
         hand: g?.seats[seat].hand ?? [],
         counts: g?.seats.map((s) => s.hand.length) ?? [],
@@ -158,7 +160,12 @@ export class Room extends Server<Env> {
         m.type === 'mahjong-claim' &&
         typeof m.offer === 'string' &&
         s.mahjong?.offer?.id === m.offer
-      if (m.revision !== (s.revision ?? 0) && !sameOffer)
+      // Nerts validates each layout's sequence and the destination against live state.
+      const sameNerts =
+        m.type === 'nerts-act' &&
+        typeof m.round === 'string' &&
+        s.nerts?.id === m.round
+      if (m.revision !== (s.revision ?? 0) && !sameOffer && !sameNerts)
         throw Error('Action unavailable.')
       if (m.type === 'ask' && s.game && !finished(s.game)) {
         const count = ask(s.game, conn.state, m.target, m.rank)
@@ -198,6 +205,8 @@ export class Room extends Server<Env> {
         win(s.mahjong, conn.state)
       } else if (m.type === 'holdem-act' && s.holdem) {
         holdemAct(s.holdem, conn.state, m.move)
+      } else if (m.type === 'nerts-act' && s.nerts) {
+        actNerts(s.nerts, conn.state, m.round, m.sequence, m.move)
       } else if (conn.state !== 0 || roomPhase(s) === 'playing') {
         throw Error('Action unavailable.')
       } else if (m.type === 'select' && isGameId(m.gameId)) {
@@ -209,6 +218,7 @@ export class Room extends Server<Env> {
           s.pip = undefined
           s.mahjong = undefined
           s.holdem = undefined
+          s.nerts = undefined
           s.note = undefined
         }
         s.gameId = m.gameId
@@ -235,6 +245,9 @@ export class Room extends Server<Env> {
             break
           case 'holdem':
             s.holdem = replayHoldem(s.holdem)
+            break
+          case 'nerts':
+            s.nerts = dealNerts(s.nerts)
             break
           case 'fish':
             s.game = deal(s.members.length)

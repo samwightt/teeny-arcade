@@ -128,3 +128,19 @@ One new Vitest test ran at a time. The first rendered two independent React subs
 | React betting | No round component | Only the active seat can call or raise |
 | React showdown | No showdown display | Pot awards and live cards are visible, folded cards stay hidden |
 | Worker and browser play | Lobby lacked Hold’em | Four browsers finish, replay, and settle an all-in side pot |
+
+## Nerts
+
+| Behavior | Observed red | Observed green |
+|---|---|---|
+| Independent deals and privacy | No hand module | Each seat receives a separate 52-card deck and its own layout |
+| Stock and waste cycle | No stock action | Draw three and recycle the waste in order |
+| Work piles | No movement action | Descending alternating runs move atomically |
+| Shared foundations | Ace move was rejected | First eligible move wins and a competing card stays put |
+| Scoring and replay | No end-of-hand call | Ownership and penalties score, totals carry to 100 |
+| Stuck table | No vote action | Unanimous vote rotates stock or scores a block |
+| Simultaneous play | No per-seat command | Different seats can act together, duplicate actions are stale |
+| React play | No component | Selecting a visible card enables its legal foundation move |
+| React result | No Nerts call button | Empty pile unlocks the call, points and winner show |
+| React blocked hand | No vote controls | Table displays vote counts and sends the selected vote |
+| Worker and browser play | Lobby lacked Nerts | Four browsers act simultaneously, score a completed hand, recover their layout, and replay |
