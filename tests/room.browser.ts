@@ -868,3 +868,73 @@ test('four BS seats challenge a bluff, resolve a final play, and replay', async 
     await Promise.all(pages.map((page) => page.close()))
   }
 })
+
+test('four Spymaster seats keep the key private, clear the grid, and replay a kill-card loss', async () => {
+  const { pages, states, synced } = await monitoredTable()
+  const host = pages[0]
+  let revision = 2
+  const clue = async (word: string, count: number) => {
+    await host.getByLabel('Clue word').fill(word)
+    await host.getByLabel('Number of words').fill(String(count))
+    await host.getByRole('button', { name: 'Give clue' }).click()
+    await synced(++revision)
+  }
+  try {
+    await create(host)
+    const url = host.url()
+    await host.getByLabel('Game', { exact: true }).selectOption('spymaster')
+    for (let i = 1; i < 4; i++) await join(pages[i], url, 'Player ' + i)
+    await host.getByRole('button', { name: 'Start round' }).click()
+    await synced(revision)
+    const key = states[0].spy!.cards
+    expect(states[1].spy!.cards).toEqual(key)
+    expect(key).toHaveLength(25)
+    for (const seat of [2, 3]) {
+      expect(states[seat].spy!.cards.map((card) => card.word)).toEqual(
+        key.map((card) => card.word),
+      )
+      expect(
+        states[seat].spy!.cards.every((card) => !Object.hasOwn(card, 'kind')),
+      ).toBe(true)
+    }
+    await host.getByLabel('Team 1 color').selectOption('purple')
+    await synced(++revision)
+    expect(states[3].spy!.colors.yellow).toBe('purple')
+    expect(states[0].spy!.cards).toEqual(key)
+    await clue('Journey', 9)
+    const before = states[2]
+    await pages[2].reload()
+    await pages[2].getByRole('heading', { name: 'Spymaster' }).waitFor()
+    expect(states[2]).toEqual(before)
+    for (const [index, card] of key.entries()) {
+      if (card.kind !== 'yellow') continue
+      await pages[2].locator(`button[data-word="${index}"]`).click()
+      await synced(++revision)
+    }
+    expect(states[3].spy!.cards.map((card) => card.word)).toEqual(
+      key.map((card) => card.word),
+    )
+    expect(states[3].spy!.result).toEqual({
+      winner: 'yellow',
+      reason: 'targets',
+    })
+    await pages[3].getByText('Team 1 wins.', { exact: true }).waitFor()
+    await host.getByRole('button', { name: 'Start round' }).click()
+    await synced(++revision)
+    expect(
+      states[3].spy!.cards.every((card) => !Object.hasOwn(card, 'kind')),
+    ).toBe(true)
+    expect(states[3].spy!.colors.yellow).toBe('purple')
+    await clue('Travel', 1)
+    const kill = states[1].spy!.cards.findIndex((card) => card.kind === 'kill')
+    await pages[2].locator(`button[data-word="${kill}"]`).click()
+    await synced(++revision)
+    expect(states[3].spy!.result).toEqual({ winner: 'green', reason: 'kill' })
+    await pages[3]
+      .getByText('Team 2 wins. Team 1 revealed the kill card.')
+      .waitFor()
+    expect(host.url()).toBe(url)
+  } finally {
+    await Promise.all(pages.map((page) => page.close()))
+  }
+})

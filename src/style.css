@@ -320,3 +320,37 @@ p[role='alert'] {
 .bs-hand button[aria-pressed='true'] {
   background: #793b26;
 }
+
+.spy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+  gap: 6px;
+  margin-block: 16px;
+}
+
+.spy-grid button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 58px;
+  padding-inline: 4px;
+  background: #fffdf4;
+  color: #203b35;
+}
+
+.spy-grid button:disabled {
+  opacity: 1;
+}
+
+.spy-grid button[data-kind='kill'] {
+  background: #25342f;
+  color: #fffdf4;
+}
+
+.spy-grid button[data-kind='neutral'] {
+  background: #e3ded2;
+}
+
+.spy-grid small {
+  font-size: .75rem;
+}

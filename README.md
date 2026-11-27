@@ -202,3 +202,23 @@ An empty hand wins once its final declaration survives the response
 window. If a challenge catches a bluff on that play, the game continues.
 
 [Bicycle’s I Doubt It rules](https://bicyclecards.com/how-to-play/i-doubt-it)
+
+### Spymaster
+
+Four players form two teams. The first two seats are the leads, paired
+with the third and fourth seats respectively. Both leads see the entire
+key. Guessers see the words and the identities of cards already revealed.
+The grid stays in place for the round. Team 1 starts with nine cards,
+Team 2 has eight, seven are neutral, and one ends the game immediately.
+
+On your turn, the lead enters one word and a number from one to nine.
+Use a clue that is different from the words on the grid. The guesser
+reveals one card at a time. After a correct guess, they may stop or
+continue up to the clue number plus one. A neutral card or an opposing
+team's card ends the turn.
+
+The first team to have all its cards revealed wins, including any the
+opponent uncovered. The team that reveals the kill card loses. Yellow
+and green are the starting colors, and the host can choose two distinct
+colors from the palette. The numbered team labels stay the same. A
+replay deals a fresh key and retains the chosen colors.

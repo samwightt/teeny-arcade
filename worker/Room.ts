@@ -29,6 +29,7 @@ import {
 import { act as holdemAct, holdemView, replayHoldem } from './games/holdem/hand'
 import { actNerts, dealNerts, nertsView } from './games/nerts/hand'
 import { bsView, dealBs, declare, respond } from './games/bs/hand'
+import { applySpyAction, dealSpymaster, spyView } from './games/spymaster/rules'
 import { json } from './json'
 import { readRoomState, roomPhase, type RoomState } from './room-state'
 
@@ -97,7 +98,7 @@ export class Room extends Server<Env> {
   sendView(conn: Connection<number>, state: RoomState) {
     const g = state.game,
       seat = conn.state!
-    const { hearts, spades, pip, mahjong, holdem, nerts, bs } = state
+    const { hearts, spades, pip, mahjong, holdem, nerts, bs, spy } = state
     conn.send(
       JSON.stringify({
         seat,
@@ -143,6 +144,7 @@ export class Room extends Server<Env> {
         holdem: holdem && holdemView(holdem, seat),
         nerts: nerts && nertsView(nerts, seat),
         bs: bs && bsView(bs, seat),
+        spy: spy && spyView(spy, seat),
         stock: g?.pond.length ?? 0,
         hand: g?.seats[seat].hand ?? [],
         counts: g?.seats.map((s) => s.hand.length) ?? [],
@@ -223,6 +225,14 @@ export class Room extends Server<Env> {
         declare(s.bs, conn.state, m.cards)
       } else if (m.type === 'bs-respond' && s.bs) {
         respond(s.bs, conn.state, m.id, m.choice)
+      } else if (
+        s.spy &&
+        (m.type === 'spy-clue' ||
+          m.type === 'spy-guess' ||
+          m.type === 'spy-end' ||
+          m.type === 'spy-color')
+      ) {
+        applySpyAction(s.spy, conn.state, m)
       } else if (conn.state !== 0 || roomPhase(s) === 'playing') {
         throw Error('Action unavailable.')
       } else if (m.type === 'select' && isGameId(m.gameId)) {
@@ -236,6 +246,7 @@ export class Room extends Server<Env> {
           s.holdem = undefined
           s.nerts = undefined
           s.bs = undefined
+          s.spy = undefined
           s.note = undefined
         }
         s.gameId = m.gameId
@@ -268,6 +279,9 @@ export class Room extends Server<Env> {
             break
           case 'bs':
             s.bs = dealBs()
+            break
+          case 'spymaster':
+            s.spy = dealSpymaster(s.spy?.colors)
             break
           case 'fish':
             s.game = deal(s.members.length)

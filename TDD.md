@@ -156,3 +156,16 @@ One new Vitest test ran at a time. The first rendered two independent React subs
 | React declaration | No component | Active seat selects up to four and sends the fixed-rank play |
 | React challenge | No challenge button | Eligible seat can challenge and see the result |
 | Worker and browser play | Lobby lacked BS | Four browsers challenge, restore a private hand, reach a final pass, and replay |
+
+## Spymaster
+
+| Behavior | Observed red | Observed green |
+|---|---|---|
+| Fixed grid and private key | No rules module | Both leads see identical key, guessers see words alone |
+| Clue validation | No clue action | Current lead submits one word and a whole number |
+| Guessing and turn changes | No guess action | Card reveals in place, non-team guesses end the turn |
+| Win and kill card | No result after clearing a team | Clearing the team wins; kill card immediately loses |
+| Color customization | No color view | Host can select distinct palettes without changing the key |
+| React grid and clue | No component | Leads and guessers see the appropriate controls and labels |
+| React customization and result | No team color control | Host color choice and kill-card result are accessible |
+| Worker and browser play | Lobby lacked Spymaster | Four browsers preserve key privacy, clear a team, and replay to a kill-card loss |

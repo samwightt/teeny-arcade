@@ -10,11 +10,11 @@ Shipped on main
 - No-limit Texas Hold’em with free play chips
 - Traditional multiplayer Nerts
 - BS (Bullshit / Cheat)
+- Spymaster
 
 Remaining, in order
-1. Spymaster
-2. Four-player partnership Euchre
-3. Contract Bridge
+1. Four-player partnership Euchre
+2. Contract Bridge
 
 Spymaster rules, in Sam’s words
 
